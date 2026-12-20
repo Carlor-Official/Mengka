@@ -35,9 +35,9 @@ SDK 保留普通 API 和仅托管 IPC 可用的账号委托 API 方法及参数�
 
 QQ 宠物通过 `qqpet_operation` 调用文档中的 30 项业务操作，`catalog` 用于查询操作目录。其余宠物底层接口以及已移除的好友申请、群申请、群临时消息与文件上传接口不可调用。具名方法和 `call()` 遵守相同规则；错误包含 `code: 'API_REMOVED'`、`status: 'removed'`、`action` 和 `uncertain: false`。
 
-自定义发包、等级加速、第三方扫码授权及红包领取/领取材料接口：Free 不可调用；Plus 每次调用核对对应 QQ 最新等级（至少 32 级）；Pro 不设这项等级门槛。含红包消息段的事件也按此规则控制推送。自框架 3.0.7 起，其他 API（包括 QQ 宠物和独立农场）不额外限制 QQ 等级，仍需满足账号在线、当前授权及接口业务条件。SDK 不根据本地角色、账号列表里的缓存等级或自行延时来授予权限，接口与事件仍由框架校验；仅更新 SDK 不会改变旧框架的权益规则。
+调用自定义发包、等级加速、第三方扫码授权及红包领取和领取材料接口时，Free 至少需要 64 级，Plus 至少需要 32 级，Pro 不设 QQ 等级门槛。Free 和 Plus 每次调用都要核验所选 QQ 的最新等级。含红包消息段的事件也按此规则控制推送。自框架 3.0.7 起，其他 API（包括 QQ 宠物和独立农场）不额外限制 QQ 等级，仍需满足账号在线、当前授权及接口业务条件。接口与事件由框架校验，仅更新 SDK 不会改变旧框架的权益规则。
 
-自身扫码登录与第三方扫码授权分别校验：支持此规则的框架中，`get_login_qr`、`query_login_qr`、登录安全验证二维码及 `login_account` 的 Linux 无密码扫码分支，Free 禁止调用，Plus / Pro 不设 QQ 等级前置条件；仍须通过 VM 实时权益检查。`scan_qr` / `auth_qr` 等第三方扫码授权继续要求 Plus 每次通过 VM 核验所选在线 QQ 的最新等级至少 32 级；Free 仍禁用，Pro 无此等级门槛。仅更新 SDK 不会改变旧框架权益，账号页正常登录及其他安全校验保持。
+自身扫码登录与第三方扫码授权分别校验。支持此规则的框架中，`get_login_qr`、`query_login_qr`、登录安全验证二维码及 `login_account` 的 Linux 无密码扫码分支，Free 禁止调用，Plus / Pro 不设 QQ 等级前置条件，仍须通过 VM 实时权益检查。`scan_qr` 和 `auth_qr` 属于第三方扫码授权，适用上面的等级门槛。账号页正常登录及其他安全校验保持原有规则。
 
 `login_account` 对 Linux 账号使用已保存的密码登录；未保存密码而转为获取登录二维码时，遵守上述自身扫码登录权益。常规密码登录及框架管理员账号页的正常扫码流程保持各自原有规则。
 
@@ -112,6 +112,19 @@ await api.set_group_msg_reaction({
 ```
 
 参数与返回值见 [NT 安全验证继续登录](https://mengka.net/nt/api/ntlogin_retry_security_verify.html)和[群消息表情回应](https://mengka.net/nt/api/set_group_msg_reaction.html)。
+
+## 获取好友会员信息
+
+在支持 `get_friend_vip_info` 的框架上，Android 和 Linux QQ 都可查询。传入在线账号的 `self_id`、实际的 `protocol_id` 和好友的 `user_id`。
+
+```js
+const vip = await api.get_friend_vip_info({
+  self_id: 10001, protocol_id: 0, user_id: 10002,
+})
+console.log(vip.user_id, vip.vip_type, vip.vip_name, vip.vip_level)
+```
+
+根据 `vip_type` 判断身份，`0` 为非会员，`1` 为会员，`2` 为超级会员，`3` 为大会员。多种身份同时有效时返回最高类型。`vip_level` 为对应的会员等级，非会员或等级未知时为 `0`。查询自己、非好友或无法确认身份时会抛出错误。
 
 ## QQ 等级与补挂（框架 v3.6.3 起）
 

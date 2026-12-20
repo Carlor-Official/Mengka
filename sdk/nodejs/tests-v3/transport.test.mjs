@@ -22,11 +22,32 @@ test('send_packet contract requires command and hex payload while preserving rea
   assert.equal(await api.send_packet(request), '0801')
   assert.deepEqual(await api.call('send_packet', { ...request, rsp: false }), { submitted: true })
   // Runtime authority is still the framework, never a local SDK tier guess.
+  api.sender = request => api.receive({
+    type: 'action_result', id: request.id, ok: false, status: 'restricted', code: 'QQ_LEVEL_TOO_LOW',
+    requiredLevel: 64, currentLevel: 63, error: '当前 QQ 等级为 63 级，此功能至少需要 64 级'
+  })
+  await assert.rejects(api.send_packet(request), error =>
+    error.code === 'QQ_LEVEL_TOO_LOW' && error.requiredLevel === 64 && error.currentLevel === 63
+  )
+  // Older frameworks can still reject the capability independently of QQ level.
   api.sender = request => api.receive({ type: 'action_result', id: request.id, ok: false, status: 'restricted', code: 'TIER_CAPABILITY_FORBIDDEN', error: '当前 Free 权益不支持此功能' })
   await assert.rejects(api.send_packet(request), error => error.code === 'TIER_CAPABILITY_FORBIDDEN' && error.response.status === 'restricted')
 })
+test('friend VIP helper keeps the friend, protocol and membership separate from the current account', async () => {
+  const api = new Session('ws'); api.ready = true
+  const params = { self_id: 10001, protocol_id: 0, user_id: 10002 }
+  const data = { user_id: 10002, vip_type: 2, vip_name: '超级会员', vip_level: 8 }
+  api.sender = request => {
+    assert.equal(request.action, 'get_friend_vip_info')
+    assert.deepEqual(request.params, params)
+    api.receive({ type: 'action_result', id: request.id, ok: true, data })
+  }
+  assert.deepEqual(await api.get_friend_vip_info(params), data)
+  api.sender = request => api.receive({ type: 'action_result', id: request.id, ok: false, error: '无法判断会员身份' })
+  await assert.rejects(api.get_friend_vip_info(params), /无法判断会员身份/)
+})
 test('all current actions have object helpers, zero IDs preserved and legacy selectors rejected', async () => {
-  assert.equal(API_ACTIONS.length, 379) // 376 public catalog entries and 3 managed IPC actions
+  assert.equal(API_ACTIONS.length, 380) // 377 public catalog entries and 3 managed IPC actions
   const api = new Session('ws'); api.ready = true
   api.sender = message => { assert.equal(message.params.protocol_id, 0); api.receive({ type: 'action_result', id: message.id, ok: true, data: message.params }) }
   for (const action of API_ACTIONS) assert.equal(typeof api[action], 'function')

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "sha256": "3e27ef25f3dd1685b570faec179fbc3d37337b3850d27bcec9de0019d75678ff",
+  "sha256": "f4b0a47ed7dd5beb26581aa4f48731503b5079819765f6106e6ad5d93eb6b870",
   "managedSHA256": "d473e067c293fbd0c29d8287b48780b4e7fd3cc749d49feb6947452112d85555",
   "policySHA256": "d3b7247959c610d7c41ed6c753db833d13403020cea60a096bd654ea11da25e1",
-  "actionCount": 379,
+  "actionCount": 380,
   "officialBotActionCount": 95,
   "officialBotBaseline": "QQ Bot API v2 v1.55.0 (2026-12-11)",
   "apiVersion": "3.1"

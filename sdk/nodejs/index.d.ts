@@ -1,9 +1,10 @@
-import type { ActionName, ActionParams, ActionMethods, CallOptions, QQClassicFarmCodeResult, SecurityAccessTokenParams, SecurityAccessTokenResponse } from './contracts.js'
+import type { ActionName, ActionParams, ActionMethods, CallOptions, FriendVIPInfo, QQClassicFarmCodeResult, SecurityAccessTokenParams, SecurityAccessTokenResponse } from './contracts.js'
 import type { FrameworkEvent, OfficialResponse, Segment } from './events.js'
 export type * from './events.js'
-export type { ActionName, ActionParams, CallOptions, QQClassicFarmCodeResult, SecurityAccessTokenParams, SecurityAccessTokenResult, SecurityAccessTokenResponse, LoginVerificationFailure } from './contracts.js'
+export type { ActionName, ActionParams, CallOptions, FriendVIPInfo, QQClassicFarmCodeResult, SecurityAccessTokenParams, SecurityAccessTokenResult, SecurityAccessTokenResponse, LoginVerificationFailure } from './contracts.js'
 export type EventPermission = 'group_message' | 'friend_message' | 'group_event' | 'friend_event' | 'bot_online' | 'bot_offline' | 'system_event' | 'official_interaction' | 'official_guild'
 export interface APIBase {
+  call(action: 'get_friend_vip_info', params: ActionParams['get_friend_vip_info'], options?: CallOptions): Promise<FriendVIPInfo>;
   call(action: 'get_qq_classic_farm_code', params: ActionParams['get_qq_classic_farm_code'], options?: CallOptions): Promise<QQClassicFarmCodeResult>;
   call(action: 'open_account_security_access', params: SecurityAccessTokenParams, options?: CallOptions): Promise<SecurityAccessTokenResponse>;
   call<K extends ActionName>(action: K, params: ActionParams[K], options?: CallOptions): Promise<unknown>;

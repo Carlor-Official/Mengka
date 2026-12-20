@@ -450,6 +450,14 @@ export interface ActionParams {
     /** 当前账号及协议收到的媒体 file_id；不能跨账号或协议复用 */
     "file_id": string;
   };
+  get_friend_vip_info: {
+    /** 当前框架内的在线账号 QQ 号 */
+    "self_id": number;
+    /** 账号协议 ID，从 get_protocol_list 获取，0 也是有效值 */
+    "protocol_id": number;
+    /** 好友 QQ 号，不能与 self_id 相同 */
+    "user_id": number;
+  };
   get_friend_voice_url: {
     /** 当前框架内的 QQ 号，5–10 位整数。 */
     "self_id": number;
@@ -3928,5 +3936,11 @@ export type SecurityAccessTokenResponse = SecurityAccessTokenResult | LoginVerif
 export type SecurityAccessTokenParams = ActionParams["open_account_security_access"] & { type: "getToken" };
 export interface SecurityAccessAction { (params: SecurityAccessTokenParams, options?: CallOptions): Promise<SecurityAccessTokenResponse>; (params: ActionParams["open_account_security_access"], options?: CallOptions): Promise<unknown> }
 export interface QQClassicFarmCodeResult { /** Temporary QQ farm login credential. Never log or publish it. */ code: string }
-export type ActionMethods = { [K in ActionName]: K extends "open_account_security_access" ? SecurityAccessAction : K extends "get_qq_classic_farm_code" ? (params: ActionParams[K], options?: CallOptions) => Promise<QQClassicFarmCodeResult> : (params: ActionParams[K], options?: CallOptions) => Promise<unknown> };
+export type FriendVIPInfo = { user_id: number } & (
+  | { vip_type: 0; vip_name: "非会员"; vip_level: 0 }
+  | { vip_type: 1; vip_name: "会员"; vip_level: number }
+  | { vip_type: 2; vip_name: "超级会员"; vip_level: number }
+  | { vip_type: 3; vip_name: "大会员"; vip_level: number }
+);
+export type ActionMethods = { [K in ActionName]: K extends "open_account_security_access" ? SecurityAccessAction : (params: ActionParams[K], options?: CallOptions) => Promise<K extends "get_qq_classic_farm_code" ? QQClassicFarmCodeResult : K extends "get_friend_vip_info" ? FriendVIPInfo : unknown> };
 export interface CallOptions { timeoutMs?: number; signal?: AbortSignal }

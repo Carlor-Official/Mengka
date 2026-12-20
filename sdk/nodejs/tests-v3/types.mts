@@ -2,6 +2,18 @@ import { createAPI, createHTTPAPI, createNativePlugin, type FrameworkEvent } fro
 const api = createAPI({ url: 'ws://localhost:3001', token: 'test', name: 'test', version: '1.0.0', author: 'test' })
 void api.get_bot_list({})
 void api.get_bot_info({ self_id: 10001, protocol_id: 0 })
+const friend = { self_id: 10001, protocol_id: 0, user_id: 10002 }
+api.get_friend_vip_info(friend).then(result => {
+  const type: 0 | 1 | 2 | 3 = result.vip_type
+  const level: number = result.vip_level
+  if (result.vip_type === 2) { const name: '超级会员' = result.vip_name; void name }
+  void type; void level
+})
+void api.call('get_friend_vip_info', friend).then(result => result.vip_name)
+// @ts-expect-error the friend ID is required independently of self_id
+void api.get_friend_vip_info({ self_id: 10001, protocol_id: 0 })
+// @ts-expect-error the protocol ID must be explicit
+void api.call('get_friend_vip_info', { self_id: 10001, user_id: 10002 })
 void api.ntlogin_retry_security_verify({ self_id: 10001, protocol_id: 0 })
 api.open_account_security_access({ self_id: 10001, protocol_id: 0, type: 'getToken' }).then(result => {
   if ('token' in result) {

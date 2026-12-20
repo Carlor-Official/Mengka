@@ -48,7 +48,20 @@ async def main():
 asyncio.run(main())
 ```
 
+## 获取好友会员信息
+
+在支持 `get_friend_vip_info` 的框架上，Android 和 Linux QQ 都可查询。传入在线账号的 `self_id`、实际的 `protocol_id` 和好友的 `user_id`。
+
+```python
+vip = await api.get_friend_vip_info(self_id=10001, protocol_id=0, user_id=10002)
+print(vip["user_id"], vip["vip_type"], vip["vip_name"], vip["vip_level"])
+```
+
+根据 `vip_type` 判断身份，`0` 为非会员，`1` 为会员，`2` 为超级会员，`3` 为大会员。多种身份同时有效时返回最高类型。`vip_level` 为对应的会员等级，非会员或等级未知时为 `0`。查询自己、非好友或无法确认身份时会抛出错误。
+
 ## QQ 等级与补挂（框架 v3.6.3 起）
+
+调用等级加速、自定义发包、第三方扫码授权及红包领取和领取材料接口时，Free 至少需要 64 级，Plus 至少需要 32 级，Pro 不设 QQ 等级门槛。Free 和 Plus 每次调用都要核验所选 QQ 的最新等级。含 `red_packet` 消息段的事件推送也适用上述规则。查询累计活跃天数不受此等级门槛限制。
 
 使用已连接的 `api` 和在线账号的实际协议 ID。Android 与 Linux 均可查询[累计活跃天数](https://mengka.net/api/get_qq_level_active_days.html)，返回的 `active_days` 包含小数。以下示例只查询等级，补挂调用已用注释标出。
 

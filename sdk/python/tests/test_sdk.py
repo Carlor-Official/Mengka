@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from mengka_sdk import (
     API_ACTIONS,
+    API_CONTRACTS,
     EVENT_PERMISSIONS,
     SDKError,
     create_http_api,
@@ -54,12 +55,22 @@ class _PipeStream:
 
 class TestUnifiedPythonSDK(unittest.TestCase):
     def test_contract_parity_with_node_sdk(self):
-        self.assertEqual(len(API_ACTIONS), 379)
+        self.assertEqual(len(API_ACTIONS), 380)
+        self.assertIn("get_friend_vip_info", API_ACTIONS)
         self.assertIn("get_qq_level_active_days", API_ACTIONS)
         for act in ("ob_send_message", "ob_send_stream_message", "ob_get_group_announces", "ob_ack_interaction", "send_group_msg", "get_bot_list", "draw_group_lucky_word", "draw_friend_lucky_word", "set_qzone_custom_praise", "set_friend_not_disturb", "set_group_msg_mask", "get_account_auto_login", "set_account_auto_login"):
             self.assertIn(act, API_ACTIONS)
         self.assertIn("official_interaction", EVENT_PERMISSIONS)
         self.assertIn("official_guild", EVENT_PERMISSIONS)
+
+    def test_level_requirements_match_framework(self):
+        for action in (
+            "send_packet", "get_level_tasks", "execute_level_tasks", "level_task_management", "scan_qr", "auth_qr",
+            "get_group_red_packets", "get_red_packet_info", "grab_group_voice_red_packet", "grab_red_packet", "upload_red_packet_voice",
+        ):
+            with self.subTest(action=action):
+                self.assertIn("Free 至少需要 64 级，Plus 至少需要 32 级，Pro 不设 QQ 等级门槛", API_CONTRACTS[action]["usageConditions"])
+        self.assertIn("Free 不可调用", API_CONTRACTS["get_login_qr"]["usageConditions"])
 
     def test_http_client_unified_reply_and_official_response(self):
         calls = []
@@ -82,6 +93,9 @@ class TestUnifiedPythonSDK(unittest.TestCase):
                         "official_response": {"http_status": 403, "body": {"code": 304023}, "trace_id": "tr-py-1"},
                     }
                     self.send_response(403)
+                elif action == "get_friend_vip_info":
+                    resp = {"ok": True, "data": {"user_id": 10002, "vip_type": 0, "vip_name": "非会员", "vip_level": 0}}
+                    self.send_response(200)
                 else:
                     resp = {"ok": True, "data": {"id": "ok-py-1"}}
                     self.send_response(200)
@@ -119,6 +133,11 @@ class TestUnifiedPythonSDK(unittest.TestCase):
             api.reply_sync({"post_type": "group_message", "platform": "android", "self_id": 10001, "protocol_id": 0, "group_id": 888}, "hi")
             self.assertEqual(calls[2][0], "send_group_msg")
             self.assertEqual(calls[2][1]["group_id"], 888)
+
+            params = {"self_id": 10001, "protocol_id": 0, "user_id": 10002}
+            friend = asyncio.run(api.get_friend_vip_info(**params))
+            self.assertEqual(calls[3][:2], ("get_friend_vip_info", params))
+            self.assertEqual(friend, {"user_id": 10002, "vip_type": 0, "vip_name": "非会员", "vip_level": 0})
 
             # Official error preserves official_response
             state["fail_next"] = True

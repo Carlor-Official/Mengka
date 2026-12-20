@@ -24,6 +24,9 @@ test('SDK generated contract and retirement metadata are consistent in the stand
   assert.equal(source.policySHA256, createHash('sha256').update(policyBytes).digest('hex'))
   assert.equal(source.actionCount, API_ACTIONS.length)
   assert.deepEqual(API_CONTRACTS.get_qq_level_active_days.params.map(p => p.name), ['self_id', 'protocol_id'])
+  assert.deepEqual(API_CONTRACTS.get_friend_vip_info.params.map(p => [p.name, p.required, p.type]), [
+    ['self_id', true, 'number'], ['protocol_id', true, 'number'], ['user_id', true, 'number']
+  ])
   const mode = API_CONTRACTS.execute_level_tasks.params.find(p => p.name === 'mode')
   assert.equal(mode.required, false)
   assert.match(mode.description, /first.*makeup/)
@@ -36,8 +39,11 @@ test('SDK generated contract and retirement metadata are consistent in the stand
     assert.doesNotMatch(API_CONTRACTS[action].usageConditions, /48|16/)
     assert.ok(!API_CONTRACTS[action].removed)
   }
-  for (const action of ['send_packet', 'execute_level_tasks', 'scan_qr', 'grab_red_packet']) {
-    assert.match(API_CONTRACTS[action].usageConditions, /Free 不可调用.*Plus.*32 级.*Pro/)
+  for (const action of [
+    'send_packet', 'get_level_tasks', 'execute_level_tasks', 'level_task_management', 'scan_qr', 'auth_qr',
+    'get_group_red_packets', 'get_red_packet_info', 'grab_group_voice_red_packet', 'grab_red_packet', 'upload_red_packet_voice'
+  ]) {
+    assert.match(API_CONTRACTS[action].usageConditions, /Free 至少需要 64 级，Plus 至少需要 32 级，Pro 不设 QQ 等级门槛/, action)
   }
   for (const action of ["get_login_qr", "query_login_qr", "login_account", "get_security_verify_qr", "query_security_verify_qr", "ntlogin_get_security_verify_qr", "ntlogin_query_security_verify_qr"]) {
     assert.match(API_CONTRACTS[action].usageConditions, /Free.*不可调用.*Plus \/ Pro.*不设 QQ 等级前置条件/)

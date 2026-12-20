@@ -279,7 +279,7 @@
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "Free 不可调用。Plus 每次调用核对当前 QQ 最新等级，至少需要 32 级；Pro 不设这项 QQ 等级门槛。QQ 返回的安全确认仍须由用户完成，不能通过此接口绕过。"
+    "usageConditions": "Free 和 Plus 每次调用时都要核验所选 QQ 的最新等级。Free 至少需要 64 级，Plus 至少需要 32 级，Pro 不设 QQ 等级门槛。QQ 返回的安全确认仍须由用户完成，不能通过此接口绕过。"
   },
   "cache_login": {
     "description": "使用保存的会话缓存登录。",
@@ -1121,7 +1121,7 @@
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "Free 不可调用。Plus 每次调用核对当前 QQ 最新等级，至少需要 32 级；Pro 不设这项 QQ 等级门槛。仍需满足账号在线、当前授权及接口本身的业务条件，获取最新等级失败时不继续操作。"
+    "usageConditions": "Free 和 Plus 每次调用时都要核验所选 QQ 的最新等级。Free 至少需要 64 级，Plus 至少需要 32 级，Pro 不设 QQ 等级门槛。仍需满足账号在线、当前授权及接口本身的业务条件，获取最新等级失败时不继续操作。"
   },
   "fetch_ptt_text": {
     "description": "识别框架近期收到并缓存的群语音文字。",
@@ -1715,6 +1715,34 @@
     ],
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
+  "get_friend_vip_info": {
+    "description": "查询好友当前的 QQ 会员类型和会员等级。",
+    "params": [
+      {
+        "name": "self_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "当前框架内的在线账号 QQ 号"
+      },
+      {
+        "name": "protocol_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "账号协议 ID，从 get_protocol_list 获取，0 也是有效值"
+      },
+      {
+        "name": "user_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "好友 QQ 号，不能与 self_id 相同"
+      }
+    ],
+    "applicableProtocols": "Android / Linux QQ。",
+    "usageConditions": "账号须在线，目标 QQ 须在当前账号的好友列表中。"
+  },
   "get_friend_voice_url": {
     "description": "获取好友语音地址。",
     "params": [
@@ -2162,7 +2190,7 @@
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；Linux QQ 支持情况待核验。",
-    "usageConditions": "Free 不可调用。Plus 每次调用核对当前 QQ 最新等级，至少需要 32 级；Pro 不设这项 QQ 等级门槛。红包列表属于领取材料，同样受此限制。"
+    "usageConditions": "Free 和 Plus 每次调用时都要核验所选 QQ 的最新等级。Free 至少需要 64 级，Plus 至少需要 32 级，Pro 不设 QQ 等级门槛。红包列表属于领取材料，同样受此限制。"
   },
   "get_group_share_link": {
     "description": "获取群分享链接。",
@@ -2352,7 +2380,7 @@
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "Free 不可调用。Plus 每次调用核对当前 QQ 最新等级，至少需要 32 级；Pro 不设这项 QQ 等级门槛。仍需满足账号在线、当前授权及接口本身的业务条件，获取最新等级失败时不继续操作。"
+    "usageConditions": "Free 和 Plus 每次调用时都要核验所选 QQ 的最新等级。Free 至少需要 64 级，Plus 至少需要 32 级，Pro 不设 QQ 等级门槛。仍需满足账号在线、当前授权及接口本身的业务条件，获取最新等级失败时不继续操作。"
   },
   "get_login_qr": {
     "description": "获取登录二维码。",
@@ -2902,7 +2930,7 @@
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；Linux QQ 支持情况待核验。",
-    "usageConditions": "Free 不可调用。Plus 每次调用核对当前 QQ 最新等级，至少需要 32 级；Pro 不设这项 QQ 等级门槛。本接口虽不执行领取，但会返回领取材料，因此同样受此限制。"
+    "usageConditions": "Free 和 Plus 每次调用时都要核验所选 QQ 的最新等级。Free 至少需要 64 级，Plus 至少需要 32 级，Pro 不设 QQ 等级门槛。本接口虽不执行领取，但会返回领取材料，因此同样受此限制。"
   },
   "get_rkey": {
     "description": "读取当前账号用于私聊、群聊和媒体资源访问的 RKey。接口只返回框架登录后由后台刷新任务维护的缓存，不会因为插件调用而额外发送 RKey 请求。",
@@ -3305,7 +3333,7 @@
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；领取链路使用 Android 设备材料，Linux QQ 待核验。",
-    "usageConditions": "Free 不可调用。Plus 每次调用核对当前 QQ 最新等级，至少需要 32 级；Pro 不设这项 QQ 等级门槛。仍需满足账号在线、当前授权及接口本身的业务条件，获取最新等级失败时不继续操作。"
+    "usageConditions": "Free 和 Plus 每次调用时都要核验所选 QQ 的最新等级。Free 至少需要 64 级，Plus 至少需要 32 级，Pro 不设 QQ 等级门槛。仍需满足账号在线、当前授权及接口本身的业务条件，获取最新等级失败时不继续操作。"
   },
   "grab_red_packet": {
     "description": "- action：`grab_red_packet`",
@@ -3417,7 +3445,7 @@
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；领取链路使用 Android 设备材料，Linux QQ 待核验。",
-    "usageConditions": "Free 不可调用。Plus 每次调用核对当前 QQ 最新等级，至少需要 32 级；Pro 不设这项 QQ 等级门槛。仍需满足账号在线、当前授权及接口本身的业务条件，获取最新等级失败时不继续操作。"
+    "usageConditions": "Free 和 Plus 每次调用时都要核验所选 QQ 的最新等级。Free 至少需要 64 级，Plus 至少需要 32 级，Pro 不设 QQ 等级门槛。仍需满足账号在线、当前授权及接口本身的业务条件，获取最新等级失败时不继续操作。"
   },
   "invite_group_members": {
     "description": "邀请指定好友或来源群成员加入目标群。",
@@ -3681,7 +3709,7 @@
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；电脑在线任务可关联同 QQ 的 Linux 实例。",
-    "usageConditions": "Free 不可调用。Plus 每次调用核对当前 QQ 最新等级，至少需要 32 级；Pro 不设这项 QQ 等级门槛。仍需满足当前授权及接口本身的业务条件，获取最新等级失败时不继续操作。"
+    "usageConditions": "Free 和 Plus 每次调用时都要核验所选 QQ 的最新等级。Free 至少需要 64 级，Plus 至少需要 32 级，Pro 不设 QQ 等级门槛。仍需满足当前授权及接口本身的业务条件，获取最新等级失败时不继续操作。"
   },
   "like_qzone_feed": {
     "description": "点赞好友动态。",
@@ -8294,7 +8322,7 @@
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "Free 不可调用。Plus 每次调用核对当前 QQ 最新等级，至少需要 32 级；Pro 不设这项 QQ 等级门槛。此限制针对以在线 QQ 为其他扫码业务授权的接口，不会禁止框架账号页正常创建或查询登录二维码。"
+    "usageConditions": "Free 和 Plus 每次调用时都要核验所选 QQ 的最新等级。Free 至少需要 64 级，Plus 至少需要 32 级，Pro 不设 QQ 等级门槛。此限制针对以在线 QQ 为其他扫码业务授权的接口，不会禁止框架账号页正常创建或查询登录二维码。"
   },
   "sdk_auth_api": {
     "description": "使用当前账号请求第三方应用的 SDK 授权。",
@@ -8789,7 +8817,7 @@
       }
     ],
     "applicableProtocols": "Android / Linux QQ；原始包内容必须符合所选协议。",
-    "usageConditions": "Free 不可调用。Plus 每次调用核对当前 QQ 最新等级，至少需要 32 级；Pro 不设这项 QQ 等级门槛。仍需满足账号在线、当前授权及接口本身的业务条件，获取最新等级失败时不继续操作。协议签名命令白名单不等于自定义发包权限。"
+    "usageConditions": "Free 和 Plus 每次调用时都要核验所选 QQ 的最新等级。Free 至少需要 64 级，Plus 至少需要 32 级，Pro 不设 QQ 等级门槛。仍需满足账号在线、当前授权及接口本身的业务条件，获取最新等级失败时不继续操作。协议签名命令白名单不等于自定义发包权限。"
   },
   "send_poke": {
     "description": "向好友或群成员发送普通戳一戳。",
@@ -10707,7 +10735,7 @@
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；Linux QQ 支持情况待核验。",
-    "usageConditions": "Free 不可调用。Plus 每次调用核对当前 QQ 最新等级，至少需要 32 级；Pro 不设这项 QQ 等级门槛。语音红包领取材料同样受此限制。"
+    "usageConditions": "Free 和 Plus 每次调用时都要核验所选 QQ 的最新等级。Free 至少需要 64 级，Plus 至少需要 32 级，Pro 不设 QQ 等级门槛。语音红包领取材料同样受此限制。"
   },
   "wtlogin_check_sms": {
     "description": "WTLogin 提交短信验证码。",
