@@ -1,8 +1,8 @@
-# Mengka Node.js SDK
+# Mengka Node.js SDK v3.1.1
 
 用于当前 Mengka 插件接口的 JavaScript / TypeScript 客户端，支持正向 WebSocket、反向 WebSocket、HTTP 和框架托管 IPC。Node.js 22 或更高版本。
 
-下载 [最新 SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip)，或查看 [SDK 源码](https://github.com/Carlor-Official/Mengka/tree/main/sdk/nodejs)。接入说明见 [官网文档](https://mengka.net/nt/development/nodejs-sdk.html)，下载校验见 [SHA256](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip.sha256)。
+下载 [最新 SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip)，或查看 [SDK 源码](https://github.com/Carlor-Official/Mengka/tree/main/sdk/nodejs)。接入说明见 [官网文档](https://mengka.net/development/nodejs-sdk.html)，下载校验见 [SHA256](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip.sha256)。
 
 ## 安装
 
@@ -126,6 +126,27 @@ console.log(vip.user_id, vip.vip_type, vip.vip_name, vip.vip_level)
 
 根据 `vip_type` 判断身份，`0` 为非会员，`1` 为会员，`2` 为超级会员，`3` 为大会员。多种身份同时有效时返回最高类型。`vip_level` 为对应的会员等级，非会员或等级未知时为 `0`。查询自己、非好友或无法确认身份时会抛出错误。
 
+## 发送网易云音乐卡片
+
+使用已连接的 `api`，将账号、群号和示例网址换成实际值。使用字符串 `"163"` 可兼容旧版框架。
+
+```js
+const account = { self_id: 10001, protocol_id: 0 }
+const result = await api.get_music_ark({
+  ...account,
+  type: '163',
+  title: '示例歌曲',
+  content: '示例歌手',
+  url: 'https://example.com/song/123',
+  audio: 'https://example.com/audio/123.mp3',
+  image: 'https://example.com/cover/123.jpg'
+})
+const message = [{ type: 'ark', data: result.data }]
+await api.send_group_msg({ ...account, group_id: 987654321, message })
+```
+
+[get_music_ark](https://mengka.net/api/get_music_ark.html) 只生成卡片。请将 `result.data` 原样放入消息段。发给好友时，将最后一行换成 `await api.send_friend_msg({ ...account, user_id: 10002, message })`。
+
 ## QQ 等级与补挂（框架 v3.6.3 起）
 
 使用已连接的 `api` 和在线账号的实际协议 ID。Android 与 Linux 均可查询[累计活跃天数](https://mengka.net/api/get_qq_level_active_days.html)，返回的 `active_days` 包含小数。以下示例只查询等级，补挂调用已用注释标出。
@@ -175,7 +196,7 @@ try {
 
 ## 官方机器人协议（统一协议 v3.1）
 
-自框架集成 QQ 官方机器人 API v2 后，Node.js SDK（`v3.1.0`）与同仓库 `sdk/python`（`mengka_sdk`）共用同一套统一协议与 371 项动作契约（含 95 项 `ob_*` 官方机器人动作，覆盖至 QQ 官方机器人 API v2 `v1.55.0`）：
+Node.js 和 Python SDK 共享 380 项动作契约，含 95 项 `ob_*` 官方机器人动作，覆盖至 QQ 官方机器人 API v2 `v1.55.0`。
 
 - 协议 ID：`protocol_id: 9`（官方机器人 WebSocket）、`protocol_id: 10`（官方机器人 Webhook），`self_id` 为官方机器人 AppID。
 - 新增事件权限：`official_interaction`（按钮/互动回调 `INTERACTION_CREATE`）与 `official_guild`（频道/子频道/成员/表态/论坛事件）；群聊与单聊消息继续复用 `group_message` / `friend_message`。

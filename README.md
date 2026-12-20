@@ -119,20 +119,21 @@ chmod +x ./mengka
 
 ### Node.js SDK（统一协议 v3.1）
 
-SDK 支持 HTTP、正向与反向 WebSocket、托管 IPC，包含 **380 项** 动作契约（含 377 项公开目录条目和 3 项托管委托动作）及 TypeScript 类型定义。已移除的动作保留兼容提示。
+Node.js SDK **v3.1.1** 支持 HTTP、正向与反向 WebSocket、托管 IPC，包含 **380 项** 动作契约（含 377 项公开目录条目和 3 项托管委托动作）及 TypeScript 类型定义。已移除的动作保留兼容提示。
 
 下载 [最新 Node.js SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-node-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-node-sdk.zip.sha256)，或查看 [Node.js SDK 源码](https://github.com/Carlor-Official/Mengka/tree/main/sdk/nodejs)。详细文档见 [Node.js SDK 文档](https://mengka.net/development/nodejs-sdk.html)（需要 Node.js 22+）。
 
 ### Python SDK（统一协议 v3.1）
 
-官方配套 Python SDK（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托管 IPC，与 Node.js SDK 共享同一套 380 项 v3.1 统一契约。
+Python SDK **v3.1.1**（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托管 IPC，与 Node.js SDK 共享同一套 380 项 v3.1 统一契约。
 
 下载 [最新 Python SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)，或查看 [Python SDK 源码](https://github.com/Carlor-Official/Mengka/tree/main/sdk/python)。详细文档见 [Python SDK 文档](https://mengka.net/development/python-sdk.html)（需要 Python 3.10+）。
 
 ## 数据与更新
 
 - 运行数据保存在安装目录中的 `data`，更新前请备份数据与插件目录。
-- 推荐使用管理台顶部的 **在线更新**（Windows 旧版 `mengka.exe` 在线更新至 `v3.6.0+` 将自动补齐并无缝交接至 `Mengka-Desktop.exe` 原生桌面端；无头命令行环境请使用 `mengka.exe --headless`）；手动更新时，程序与 `public` 静态资源需配套替换。
+- 推荐使用管理台顶部的 **在线更新**。下载由当前安装的版本执行。从旧版升级到 v3.6.5 后，后续在线更新可在大包下载变慢或中断时自动切换到分片下载。详见[升级检查单](https://mengka.net/releases/upgrade.html)。
+- Windows 旧版在线更新至 v3.6.0 或更高版本时会补齐 `Mengka-Desktop.exe`。无头环境请使用 `mengka.exe --headless`。手动更新时，程序与 `public` 静态资源需配套替换。
 - 安装包不包含用户账号、运行数据库、日志或私钥。
 - 管理员密码、插件令牌和登录缓存请妥善保管，不要公开分享。
 

@@ -1,15 +1,17 @@
-# Mengka 统一 Python SDK (`mengka-sdk` v3.1.0)
+# Mengka 统一 Python SDK (`mengka-sdk` v3.1.1)
 
 Mengka 统一插件协议 **v3.1** 的官方 Python SDK，一套代码同时驱动 **官方机器人（WebSocket / Webhook）**、**安卓** 与 **Linux** 三平台账号，完整支持 **正向 WS / 反向 WS / HTTP / 托管 IPC (`native-ipc-v1`)** 四种通信方式。
 
 ## 安装
 
-```bash
-# HTTP 与托管 IPC 模式零外部依赖：
-pip install -e ./sdk/python
+下载 [最新 SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip) 和 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)。使用 Python 3.10 或更高版本，在解压后包含 `pyproject.toml` 的目录中按需选择一条命令。参见[官网文档](https://mengka.net/development/python-sdk.html)。
 
-# 如需正向/反向 WebSocket 模式：
-pip install -e "./sdk/python[ws]"
+```bash
+# HTTP 与托管 IPC
+python -m pip install .
+
+# 同时支持正向和反向 WebSocket
+python -m pip install ".[ws]"
 ```
 
 ## 快速示例（一份代码通吃官方机器人 + 安卓 + Linux）
@@ -58,6 +60,27 @@ print(vip["user_id"], vip["vip_type"], vip["vip_name"], vip["vip_level"])
 ```
 
 根据 `vip_type` 判断身份，`0` 为非会员，`1` 为会员，`2` 为超级会员，`3` 为大会员。多种身份同时有效时返回最高类型。`vip_level` 为对应的会员等级，非会员或等级未知时为 `0`。查询自己、非好友或无法确认身份时会抛出错误。
+
+## 发送网易云音乐卡片
+
+在异步函数中使用已连接的 `api`，将账号、群号和示例网址换成实际值。使用字符串 `"163"` 可兼容旧版框架。
+
+```python
+account = {"self_id": 10001, "protocol_id": 0}
+result = await api.get_music_ark(
+    **account,
+    type="163",
+    title="示例歌曲",
+    content="示例歌手",
+    url="https://example.com/song/123",
+    audio="https://example.com/audio/123.mp3",
+    image="https://example.com/cover/123.jpg",
+)
+message = [{"type": "ark", "data": result["data"]}]
+await api.send_group_msg(**account, group_id=987654321, message=message)
+```
+
+[get_music_ark](https://mengka.net/api/get_music_ark.html) 只生成卡片。请将 `result["data"]` 原样放入消息段。发给好友时，将最后一行换成 `await api.send_friend_msg(**account, user_id=10002, message=message)`。
 
 ## QQ 等级与补挂（框架 v3.6.3 起）
 
