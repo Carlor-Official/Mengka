@@ -701,21 +701,21 @@ export interface ActionParams {
     "message_id": number;
   };
   get_music_ark: {
-    /** 当前框架内的账号 QQ 号 */
+    /** 当前框架内的在线账号 QQ 号 */
     "self_id": number;
-    /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID */
+    /** 账号协议 ID，从 get_protocol_list 获取，0 也是有效值 */
     "protocol_id": number;
-    /** 操作类型，见使用说明 */
+    /** 音乐平台。网易云音乐建议传字符串 `"163"`，也可传 `"netease"`。QQ 音乐传 `"qq"`（默认） */
     "type"?: string;
-    /** 专属头衔 */
+    /** 歌曲标题，最多 200 字 */
     "title": string;
-    /** 正文内容 */
+    /** 歌手或歌曲说明，最多 300 字 */
     "content": string;
-    /** 资源地址 */
+    /** 点击卡片后打开的歌曲页面地址（HTTP/HTTPS） */
     "url": string;
-    /** 音乐音频 HTTP/HTTPS 地址 */
+    /** 可直接播放的音频地址（HTTP/HTTPS） */
     "audio": string;
-    /** 图片来源或图片元信息 */
+    /** 歌曲封面图片地址（HTTP/HTTPS） */
     "image": string;
   };
   get_protocol_list: {

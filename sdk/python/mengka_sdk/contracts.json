@@ -2570,66 +2570,66 @@
     "applicableProtocols": "Android / Linux QQ；查询当前账号实例已接收的消息缓存。"
   },
   "get_music_ark": {
-    "description": "根据 QQ Android 实际接收的音乐分享结构，生成可由 `send_msg`、`send_group_msg` 或 `send_friend_msg` 发送的 Ark 音乐卡片。",
+    "description": "生成 QQ 音乐或网易云音乐的 Ark 卡片。从 Node.js SDK 返回值取 `result.data`，从 Python SDK 返回值取 `result[\"data\"]`。将卡片本体原样放入 `ark` 消息段的 `data` 字段，再调用 `send_group_msg` 发到群聊或 `send_friend_msg` 发给好友。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
         "typeLabel": "`integer`",
         "required": true,
-        "description": "当前框架内的账号 QQ 号"
+        "description": "当前框架内的在线账号 QQ 号"
       },
       {
         "name": "protocol_id",
         "type": "number",
         "typeLabel": "`integer`",
         "required": true,
-        "description": "账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID"
+        "description": "账号协议 ID，从 get_protocol_list 获取，0 也是有效值"
       },
       {
         "name": "type",
         "type": "string",
         "typeLabel": "`string`",
         "required": false,
-        "description": "操作类型，见使用说明"
+        "description": "音乐平台。网易云音乐建议传字符串 `\"163\"`，也可传 `\"netease\"`。QQ 音乐传 `\"qq\"`（默认）"
       },
       {
         "name": "title",
         "type": "string",
         "typeLabel": "`string`",
         "required": true,
-        "description": "专属头衔"
+        "description": "歌曲标题，最多 200 字"
       },
       {
         "name": "content",
         "type": "string",
         "typeLabel": "`string`",
         "required": true,
-        "description": "正文内容"
+        "description": "歌手或歌曲说明，最多 300 字"
       },
       {
         "name": "url",
         "type": "string",
         "typeLabel": "`string`",
         "required": true,
-        "description": "资源地址"
+        "description": "点击卡片后打开的歌曲页面地址（HTTP/HTTPS）"
       },
       {
         "name": "audio",
         "type": "string",
         "typeLabel": "`string`",
         "required": true,
-        "description": "音乐音频 HTTP/HTTPS 地址"
+        "description": "可直接播放的音频地址（HTTP/HTTPS）"
       },
       {
         "name": "image",
         "type": "string",
         "typeLabel": "`string`",
         "required": true,
-        "description": "图片来源或图片元信息"
+        "description": "歌曲封面图片地址（HTTP/HTTPS）"
       }
     ],
-    "applicableProtocols": "Android / Linux QQ；使用当前账号生成音乐卡片。"
+    "applicableProtocols": "Android / Linux QQ。请使用当前框架内的在线账号。"
   },
   "get_protocol_list": {
     "description": "获取当前版本的协议目录。",
