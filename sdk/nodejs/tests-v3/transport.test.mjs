@@ -26,10 +26,16 @@ test('send_packet contract requires command and hex payload while preserving rea
   await assert.rejects(api.send_packet(request), error => error.code === 'TIER_CAPABILITY_FORBIDDEN' && error.response.status === 'restricted')
 })
 test('all current actions have object helpers, zero IDs preserved and legacy selectors rejected', async () => {
-  assert.equal(API_ACTIONS.length, 376)
+  assert.equal(API_ACTIONS.length, 379) // 376 public catalog entries and 3 managed IPC actions
   const api = new Session('ws'); api.ready = true
   api.sender = message => { assert.equal(message.params.protocol_id, 0); api.receive({ type: 'action_result', id: message.id, ok: true, data: message.params }) }
   for (const action of API_ACTIONS) assert.equal(typeof api[action], 'function')
+  const account = { self_id: 123456789, protocol_id: 0 }
+  assert.deepEqual(await api.get_qq_level_active_days(account), account)
+  for (const mode of ['first', 'makeup']) {
+    const params = { ...account, mode, tasks: ['去看免费小说'] }
+    assert.deepEqual(await api.execute_level_tasks(params), params)
+  }
   assert.deepEqual(await api.get_bot_info({ self_id: 10001, protocol_id: 0 }), { self_id: 10001, protocol_id: 0 })
   assert.deepEqual(await api.add_account({ self_id: 10001, protocol_id: 0, password: 'secret' }), { self_id: 10001, protocol_id: 0, password: 'secret' })
   assert.deepEqual(await api.update_account({ self_id: 10001, protocol_id: 0, new_protocol_id: 0, password: 'secret' }), { self_id: 10001, protocol_id: 0, new_protocol_id: 0, password: 'secret' })

@@ -1113,6 +1113,13 @@ export const API_CONTRACTS = freeze({
         "typeLabel": "`string[]`",
         "required": true,
         "description": "要执行的任务名称数组，至少 1 项；可通过 level_task_management 查询当前支持项目"
+      },
+      {
+        "name": "mode",
+        "type": "string",
+        "typeLabel": "`string`",
+        "required": false,
+        "description": "省略或传 first 为首次执行，传 makeup 为补挂。补挂先核对今日进度，已完成的任务不重复执行。"
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
@@ -2629,6 +2636,27 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
+  },
+  "get_qq_level_active_days": {
+    "description": "查询当前在线 QQ 的等级和累计活跃天数，保留小数。",
+    "params": [
+      {
+        "name": "self_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "当前框架内的账号 QQ 号"
+      },
+      {
+        "name": "protocol_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "账号协议 ID，必须显式传入，0 也是有效 ID"
+      }
+    ],
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。",
+    "usageConditions": "账号须属于当前框架且在线。此查询不会执行等级任务。"
   },
   "get_qq_classic_farm_code": {
     "description": "按所选账号协议获取 QQ 经典农场登录码，供插件自行完成农场登录；不会切换协议或自动登录游戏。",

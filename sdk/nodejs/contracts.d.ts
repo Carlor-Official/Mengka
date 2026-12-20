@@ -271,6 +271,8 @@ export interface ActionParams {
     "protocol_id": number;
     /** 要执行的任务名称数组，至少 1 项；可通过 level_task_management 查询当前支持项目 */
     "tasks": unknown[];
+    /** 省略时首次执行，补挂只处理未完成的任务。 */
+    "mode"?: "first" | "makeup";
   };
   fetch_ptt_text: {
     /** 当前框架内的账号 QQ 号 */
@@ -717,6 +719,10 @@ export interface ActionParams {
     "protocol_id": number;
     /** 要获取凭据的域名 */
     "domain": string;
+  };
+  get_qq_level_active_days: {
+    "self_id": number;
+    "protocol_id": number;
   };
   get_qq_classic_farm_code: {
     /** 当前框架内的账号 QQ 号 */

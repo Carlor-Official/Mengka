@@ -47,3 +47,20 @@ async def main():
 
 asyncio.run(main())
 ```
+
+## QQ 等级与补挂（框架 v3.6.3 起）
+
+使用已连接的 `api` 和在线账号的实际协议 ID。Android 与 Linux 均可查询[累计活跃天数](https://mengka.net/api/get_qq_level_active_days.html)，返回的 `active_days` 包含小数。以下示例只查询等级，补挂调用已用注释标出。
+
+```python
+account = {"self_id": 123456789, "protocol_id": 0}
+info = await api.get_qq_level_active_days(**account)
+print(info["level"], info["active_days"])
+
+# 仅在需要补挂时执行
+# await api.call("execute_level_tasks", {
+#     **account, "tasks": ["去看免费小说"], "mode": "makeup"
+# }, timeout=900)
+```
+
+[执行等级任务](https://mengka.net/api/execute_level_tasks.html)仅适用于 Android。省略 `mode` 或传入 `"first"` 表示首次执行，`"makeup"` 会检查当天进度并跳过已完成的任务。若请求超时，请先用 `get_level_tasks` 核对进度，避免直接重试。

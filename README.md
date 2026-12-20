@@ -48,7 +48,7 @@ Mengka 是一套跨平台 QQ 机器人框架，整合 QQ 官方机器人 API v2�
 | 插件市场与扩展 | 内置插件市场（打通 GitHub / Gitee / Discord 三大来源，一键校验安装 IPC 托管插件、独立服务接入指引、`/releases` 最新版定时刷新与开发者自助投稿），支持 HTTP、正反向 WebSocket 与托管 IPC（统一协议 v3.1） |
 | 桌面端与 WebUI | Windows 原生无边框桌面客户端（`Mengka-Desktop.exe` 系统托盘常驻）、浏览器管理后台、移动端适配与在线 API 调试 |
 
-具体接口的协议支持范围与调用条件见 [API 文档（375 项公开动作）](https://mengka.net/api/)。
+具体接口的协议支持范围与调用条件见 [API 文档（376 项公开目录条目）](https://mengka.net/api/)。
 
 ## 平台支持
 
@@ -119,13 +119,13 @@ chmod +x ./mengka
 
 ### Node.js SDK（统一协议 v3.1）
 
-SDK 支持 HTTP、正向与反向 WebSocket、托管 IPC，统一覆盖全部 **376 项** 动作契约（含 95 项 `ob_*` 官方机器人接口与 278 项 QQ 协议/框架接口），自带完整 TypeScript 类型定义。
+SDK 支持 HTTP、正向与反向 WebSocket、托管 IPC，包含 **379 项** 动作契约（含 376 项公开目录条目和 3 项托管委托动作）及 TypeScript 类型定义。已移除的动作保留兼容提示。
 
 下载 [最新 Node.js SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-node-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-node-sdk.zip.sha256)，或查看 [Node.js SDK 源码](https://github.com/Carlor-Official/Mengka/tree/main/sdk/nodejs)。详细文档见 [Node.js SDK 文档](https://mengka.net/development/nodejs-sdk.html)（需要 Node.js 22+）。
 
 ### Python SDK（统一协议 v3.1）
 
-官方配套 Python SDK（`mengka_sdk`），支持 HTTP、正反向 WebSocket 与托管 IPC，与 Node.js SDK 共享同一套 376 项 v3.1 统一契约。
+官方配套 Python SDK（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托管 IPC，与 Node.js SDK 共享同一套 379 项 v3.1 统一契约。
 
 下载 [最新 Python SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)，或查看 [Python SDK 源码](https://github.com/Carlor-Official/Mengka/tree/main/sdk/python)。详细文档见 [Python SDK 文档](https://mengka.net/development/python-sdk.html)（需要 Python 3.10+）。
 

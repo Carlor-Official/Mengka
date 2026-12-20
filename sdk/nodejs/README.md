@@ -113,6 +113,23 @@ await api.set_group_msg_reaction({
 
 参数与返回值见 [NT 安全验证继续登录](https://mengka.net/nt/api/ntlogin_retry_security_verify.html)和[群消息表情回应](https://mengka.net/nt/api/set_group_msg_reaction.html)。
 
+## QQ 等级与补挂（框架 v3.6.3 起）
+
+使用已连接的 `api` 和在线账号的实际协议 ID。Android 与 Linux 均可查询[累计活跃天数](https://mengka.net/api/get_qq_level_active_days.html)，返回的 `active_days` 包含小数。以下示例只查询等级，补挂调用已用注释标出。
+
+```js
+const account = { self_id: 123456789, protocol_id: 0 }
+const info = await api.get_qq_level_active_days(account)
+console.log(info.level, info.active_days)
+
+// 仅在需要补挂时执行
+// await api.execute_level_tasks({
+//   ...account, tasks: ['去看免费小说'], mode: 'makeup'
+// }, { timeoutMs: 900_000 })
+```
+
+[执行等级任务](https://mengka.net/api/execute_level_tasks.html)仅适用于 Android。省略 `mode` 或传入 `"first"` 表示首次执行，`"makeup"` 会检查当天进度并跳过已完成的任务。若请求超时，请先用 `get_level_tasks` 核对进度，避免直接重试。
+
 ## QQ 农场登录码
 
 支持双协议取码的框架版本可为 Android 和 Linux QQ 账号获取登录码。使用账号实际的 `protocol_id`；这是协议配置 ID，`0` 有效，不是固定的平台枚举。旧框架若返回不支持，请升级框架，SDK 不会切换账号或自动回退到另一协议。
