@@ -1,12 +1,12 @@
-# Mengka Node.js SDK v3.2.0 预览版
+# Mengka Node.js SDK v3.2.0
 
 用于当前 Mengka 插件接口的 JavaScript / TypeScript 客户端，支持正向 WebSocket、反向 WebSocket、HTTP 和框架托管 IPC。Node.js 22 或更高版本。
 
-GitHub 的 [v3.1.2 正式版 ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip)（[SHA256](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip.sha256)）不含下文的流式回复、单聊建议、指令和按钮路由、本地开发监听助手。试用这些功能请使用本目录的源码或 v3.2.0 预览包。接入说明见 [官网文档](https://mengka.net/development/nodejs-sdk.html)。
+从 GitHub 下载 [v3.2.0 正式版 ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip)（[SHA256](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip.sha256)），解压后即可安装。接入说明见 [官网文档](https://mengka.net/development/nodejs-sdk.html)。
 
 ## 安装
 
-在 SDK 的 `package.json` 所在目录执行 `node -p "require('./package.json').version"`，预览版应输出 `3.2.0`。执行 `npm ci --omit=dev` 安装运行依赖。将该目录作为项目中的本地依赖，或直接从 `index.js` 导入。
+在 SDK 的 `package.json` 所在目录执行 `node -p "require('./package.json').version"`，应输出 `3.2.0`。执行 `npm ci --omit=dev` 安装运行依赖。将该目录作为项目中的本地依赖，或直接从 `index.js` 导入。
 
 ## WebSocket
 
@@ -205,7 +205,7 @@ Node.js 和 Python SDK 共享 380 项动作契约，含 95 项 `ob_*` 官方机�
 - `await api.reply(event, '收到！')` 自动选择动作。官方机器人调用 `ob_send_message`，群聊和单聊回复附带 `msg_id` 和递增的 `msg_seq`。Android / Linux 账号使用 `send_group_msg`、`send_friend_msg` 或 `send_group_temp_msg`。
 - 错误透传：调用 `ob_*` 动作遇到腾讯官方 API 拒绝时，`SDKError.officialResponse` 完整保留腾讯原始错误码、`trace_id` 及返回体。
 
-本地预览请参阅随附的 `mengka-sdk-3.2.0.md`。官网更新后可下载 [SDK 3.2.0 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.2.0.md)，或对照 [QQbot 流式接口示例](https://mengka.net/api/ob_send_stream_message.html)。
+下载 [SDK 3.2.0 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.2.0.md)，或对照 [QQbot 流式接口示例](https://mengka.net/api/ob_send_stream_message.html)。
 
 ## 流式回复与单聊建议
 

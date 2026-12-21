@@ -1,10 +1,10 @@
-# Mengka 统一 Python SDK (`mengka-sdk` v3.2.0 预览版)
+# Mengka 统一 Python SDK (`mengka-sdk` v3.2.0)
 
 Mengka 统一插件协议 **v3.1** 的官方 Python SDK，一套代码同时驱动 **官方机器人（WebSocket / Webhook）**、**安卓** 与 **Linux** 三平台账号，完整支持 **正向 WS / 反向 WS / HTTP / 托管 IPC (`native-ipc-v1`)** 四种通信方式。
 
 ## 安装
 
-GitHub 的 [v3.1.2 正式版 ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip)（[SHA256](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)）不含下文的流式回复、单聊建议、指令和按钮路由、本地开发监听助手。试用这些功能请使用本目录的源码或 v3.2.0 预览包。
+从 GitHub 下载 [v3.2.0 正式版 ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip)（[SHA256](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)），解压后即可安装。
 
 使用 Python 3.10 或更高版本，在包含 `pyproject.toml` 的目录中按需选择一条命令。参见[官网文档](https://mengka.net/development/python-sdk.html)。
 
@@ -16,7 +16,7 @@ python -m pip install .
 python -m pip install ".[ws]"
 ```
 
-在插件项目目录中执行 `python -c "import mengka_sdk; print(mengka_sdk.__version__)"`，预览版应输出 `3.2.0`。
+在插件项目目录中执行 `python -c "import mengka_sdk; print(mengka_sdk.__version__)"`，应输出 `3.2.0`。
 
 ## 快速示例（一份代码通吃官方机器人 + 安卓 + Linux）
 
@@ -54,7 +54,7 @@ async def main():
 asyncio.run(main())
 ```
 
-本地预览请参阅随附的 `mengka-sdk-3.2.0.md`。官网更新后可下载 [SDK 3.2.0 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.2.0.md)，或对照 [QQbot 流式接口示例](https://mengka.net/api/ob_send_stream_message.html)。
+下载 [SDK 3.2.0 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.2.0.md)，或对照 [QQbot 流式接口示例](https://mengka.net/api/ob_send_stream_message.html)。
 
 ## 流式回复与单聊建议
 
