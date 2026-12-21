@@ -2,7 +2,7 @@
 
 ## v3.6.8 插件回放
 
-在聊天管理中右键或长按收到的文字消息，选择「生成测试用例」。也可以从「API 调试 → 插件回放」创建。检查脱敏后的文本后，下载 JSON 样例，或创建一次性回放。
+在聊天管理中右键或长按收到的文字消息，选择「生成测试用例」。也可以从「API 调试 → 插件回放」创建。核对脱敏文本后，下载 JSON 样例或创建一次性回放。操作步骤详见[插件回放与 MCP 只读授权](https://mengka.net/development/developer-tools.html)。
 
 在本 SDK 源码目录执行以下任一命令。在线模式会提示输入管理台生成的回放码，自动化测试可使用 `MENGKA_REPLAY_TOKEN`。只连接自己的 HTTPS 服务或本机地址。
 
@@ -26,7 +26,7 @@ Mengka 统一插件协议 **v3.1** 的官方 Python SDK，一套代码同时驱�
 
 ## 安装
 
-从 GitHub 下载 [v3.2.0 正式版 ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip)（[SHA256](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)），解压后即可安装。
+从 GitHub 下载 [v3.3.0 正式版 ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip)（[SHA256](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)），解压后即可安装。
 
 使用 Python 3.10 或更高版本，在包含 `pyproject.toml` 的目录中按需选择一条命令。参见[官网文档](https://mengka.net/development/python-sdk.html)。
 
@@ -76,7 +76,7 @@ async def main():
 asyncio.run(main())
 ```
 
-下载 [SDK 3.2.0 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.2.0.md)，或对照 [QQbot 流式接口示例](https://mengka.net/api/ob_send_stream_message.html)。
+下载 [SDK 3.3.0 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.3.0.md)，或对照 [QQbot 流式接口示例](https://mengka.net/api/ob_send_stream_message.html)。
 
 ## 流式回复与单聊建议
 
@@ -127,7 +127,7 @@ async def help_button(event, ack_once):
 
 把 `data` 填入 QQbot 回调按钮的 `action.data`。插件和动作名各限 1 至 64 位字母、数字、点、下划线、短横线。只有匹配 `mk:demo.hello:help` 的点击才会交给上面的处理器。订阅 `official_interaction` 并声明 `ob_ack_interaction`。默认 2 秒内检查用户权限并回执一次，重复或迟到的回执返回 `False`。`router.records` 保留最近 100 条记录，可传 `on_record` 同步回调接收状态，默认通过日志提醒超时。进程内按 AppID 和交互 ID 去重，窗口 5 分钟，上限 4096 条。请为不同进程使用独立按钮标识，勿再手工回执同一按钮。
 
-框架 v3.6.7 会对 `mk:<插件标识>:<动作>` 格式的按钮按 AppID 和 `interaction_id` 去重，防止多个实例重复提交。按钮标识只用于分发，敏感操作仍需核对点击者权限。
+自 v3.6.7 起，框架会对 `mk:<插件标识>:<动作>` 格式的按钮按 AppID 和 `interaction_id` 去重，防止多个实例重复提交。按钮标识只用于分发，敏感操作仍需核对点击者权限。
 
 ## 本地开发监听
 
