@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { EventEmitter } from 'node:events'
 import { API_CONTRACTS } from './contracts.js'
+import { SDKError } from './errors.js'
+import { c2cReply, createStreamReply, suggestions } from './stream.js'
+export { SDKError }
 
 export const API_ACTIONS = Object.freeze(Object.keys(API_CONTRACTS))
 export const EVENT_PERMISSIONS = Object.freeze([
@@ -14,10 +17,6 @@ export const EVENT_PERMISSIONS = Object.freeze([
   'official_interaction',
   'official_guild'
 ])
-
-export class SDKError extends Error {
-  constructor(message, details = {}) { super(message); this.name = 'SDKError'; Object.assign(this, details) }
-}
 
 export function permissions(value = {}) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('permissions must be an object')
@@ -61,8 +60,10 @@ export function createReplyHelper(call) {
     return seq
   }
 
-  return function reply(event, content, options = {}) {
+  function reply(event, content, options = {}) {
     if (!event || typeof event !== 'object') throw new TypeError('event object is required for reply()')
+    const prompt = options.suggestPrompt ?? content?.suggest_prompt
+    if (prompt != null && !c2cReply(event)) throw new TypeError('Suggestions require an official C2C message')
     const isOfficial = event.platform === 'official_bot' || event.protocol_id === 9 || event.protocol_id === 10
     if (isOfficial) {
       const scope = event.scope || (event.group_openid ? 'group' : event.channel_id ? 'channel' : event.guild_id ? 'direct' : 'c2c')
@@ -72,6 +73,12 @@ export function createReplyHelper(call) {
       const payload = typeof content === 'string'
         ? { content, msg_type: 0 }
         : (content && typeof content === 'object' ? { ...content } : { content: String(content ?? ''), msg_type: 0 })
+      if (prompt != null) {
+        if (![0, 2].includes(payload.msg_type ?? 0) || payload.media || payload.ark || payload.embed || payload.image) {
+          throw new TypeError('Suggestions require text or markdown')
+        }
+        payload.suggest_prompt = suggestions(prompt)
+      }
       if (msgId && payload.msg_id === undefined) payload.msg_id = msgId
       if (msgId && payload.msg_seq === undefined && (scope === 'group' || scope === 'c2c')) {
         payload.msg_seq = nextSeq(msgId)
@@ -92,15 +99,19 @@ export function createReplyHelper(call) {
       return call('send_group_temp_msg', { self_id: event.self_id, protocol_id: event.protocol_id, group_id: event.group_id, user_id: event.sender?.user_id ?? event.user_id, message: segments }, options)
     }
     if (event.post_type === 'friend_message') {
-      return call('send_private_msg', { self_id: event.self_id, protocol_id: event.protocol_id, user_id: event.sender?.user_id ?? event.user_id, message: segments }, options)
+      return call('send_friend_msg', { self_id: event.self_id, protocol_id: event.protocol_id, user_id: event.sender?.user_id ?? event.user_id, message: segments }, options)
     }
     throw new TypeError(`Unsupported event post_type for reply(): ${event.post_type}`)
   }
+  reply.stream = createStreamReply(call, nextSeq)
+  return reply
 }
 
 export function actionMethods(target, call) {
   for (const action of API_ACTIONS) Object.defineProperty(target, action, { value: (params = {}, options = {}) => call(action, params, options), enumerable: true })
-  Object.defineProperty(target, 'reply', { value: createReplyHelper(call), enumerable: true })
+  const reply = createReplyHelper(call)
+  Object.defineProperty(target, 'reply', { value: reply, enumerable: true })
+  Object.defineProperty(target, 'replyStream', { value: reply.stream, enumerable: true })
   return target
 }
 

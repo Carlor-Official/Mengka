@@ -42,6 +42,7 @@ export function createNativePlugin(options = {}) {
     } catch (error) { rejectStart?.(error); onClose() }
   }
   const ctx = { api, call: (...args) => api.call(...args), reply: (...args) => api.reply(...args), on: (name, handler) => { api.on(name, handler); return () => api.off(name, handler) }, dataPath, instanceId: connection?.instance_id,
+    replyStream: (...args) => api.replyStream(...args),
     logger: Object.fromEntries(['debug', 'info', 'warn', 'error'].map(level => [level, (...values) => process.stderr.write(`[${level}] ${values.map(String).join(' ')}\n`)])),
     start() {
       if (started || closed) return Promise.reject(new Error('IPC already started or closed'))

@@ -1,6 +1,6 @@
 {
   "name": "mengka-nt-node-sdk",
-  "version": "3.1.2",
+  "version": "3.2.0",
   "private": true,
   "description": "Mengka Node.js 插件 SDK",
   "type": "module",
@@ -35,6 +35,10 @@
     "native-plugin.d.ts",
     "http.js",
     "common.js",
+    "errors.js",
+    "stream.js",
+    "router.js",
+    "dev.mjs",
     "contracts.js",
     "contracts.d.ts",
     "events.d.ts",
@@ -49,7 +53,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "check": "node --check index.js && node --check common.js && node --check sdk.js && node --check reverse-sdk.js && node --check native-plugin.js && node --check http.js",
+    "check": "node --check index.js && node --check common.js && node --check sdk.js && node --check reverse-sdk.js && node --check native-plugin.js && node --check http.js && node --check errors.js && node --check stream.js && node --check router.js && node --check dev.mjs",
     "test": "node --test tests-v3/*.test.mjs",
     "typecheck": "tsc --noEmit --strict --module NodeNext --moduleResolution NodeNext --target ES2022 tests-v3/types.mts"
   },

@@ -9,6 +9,7 @@ from typing import Any
 
 from .common import API_CONTRACTS, ReplySeqTracker, build_reply_call, parse_action_result, validate_action
 from .errors import SDKError
+from .stream import StreamReplies
 
 
 class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
@@ -16,7 +17,7 @@ class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
         raise SDKError(f"HTTP redirects are not followed ({code})", code="TRANSPORT", uncertain=True, http_status=code)
 
 
-class HTTPClient:
+class HTTPClient(StreamReplies):
     """Zero-dependency HTTP client for Mengka-NT Unified Protocol v3.1 (POST /api/{action})."""
 
     def __init__(self, url: str, token: str, *, default_timeout: float = 30.0) -> None:
@@ -78,9 +79,10 @@ class HTTPClient:
         event: dict[str, Any],
         content: str | dict[str, Any] | list[dict[str, Any]],
         *,
+        suggest_prompt: str | list[str | dict[str, str]] | None = None,
         timeout: float | None = None,
     ) -> Any:
-        action, params = build_reply_call(event, content, self._reply_seq)
+        action, params = build_reply_call(event, content, self._reply_seq, suggest_prompt)
         return self.call_sync(action, params, timeout=timeout)
 
     async def reply(
@@ -88,9 +90,10 @@ class HTTPClient:
         event: dict[str, Any],
         content: str | dict[str, Any] | list[dict[str, Any]],
         *,
+        suggest_prompt: str | list[str | dict[str, str]] | None = None,
         timeout: float | None = None,
     ) -> Any:
-        action, params = build_reply_call(event, content, self._reply_seq)
+        action, params = build_reply_call(event, content, self._reply_seq, suggest_prompt)
         return await self.call(action, params, timeout=timeout)
 
     def __getattr__(self, name: str) -> Any:

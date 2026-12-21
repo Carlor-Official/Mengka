@@ -119,13 +119,13 @@ chmod +x ./mengka
 
 ### Node.js SDK（统一协议 v3.1）
 
-Node.js SDK **v3.1.2** 支持 HTTP、正向与反向 WebSocket、托管 IPC，包含 **380 项** 动作契约（含 377 项公开目录条目和 3 项托管委托动作）及 TypeScript 类型定义。已移除的动作保留兼容提示。
+Node.js SDK **v3.2.0** 支持 HTTP、正向与反向 WebSocket、托管 IPC，包含 **380 项** 动作契约（含 377 项公开目录条目和 3 项托管委托动作）及 TypeScript 类型定义。已移除的动作保留兼容提示。
 
 下载 [最新 Node.js SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-node-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-node-sdk.zip.sha256)，或查看 [Node.js SDK 源码](https://github.com/Carlor-Official/Mengka/tree/main/sdk/nodejs)。详细文档见 [Node.js SDK 文档](https://mengka.net/development/nodejs-sdk.html)（需要 Node.js 22+）。
 
 ### Python SDK（统一协议 v3.1）
 
-Python SDK **v3.1.2**（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托管 IPC，与 Node.js SDK 共享同一套 380 项 v3.1 统一契约。
+Python SDK **v3.2.0**（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托管 IPC，与 Node.js SDK 共享同一套 380 项 v3.1 统一契约。
 
 下载 [最新 Python SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)，或查看 [Python SDK 源码](https://github.com/Carlor-Official/Mengka/tree/main/sdk/python)。详细文档见 [Python SDK 文档](https://mengka.net/development/python-sdk.html)（需要 Python 3.10+）。
 

@@ -19,13 +19,14 @@ from .common import (
     validate_action,
 )
 from .errors import SDKError
+from .stream import StreamReplies
 
 _PLUGIN_ID_RE = re.compile(r"^[a-z0-9]+(?:[._-][a-z0-9]+)*$")
 _VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
 _INSTANCE_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 
 
-class NativePlugin:
+class NativePlugin(StreamReplies):
     """Managed IPC (native-ipc-v1) client for Mengka-NT Unified Protocol v3.1."""
 
     def __init__(
@@ -195,17 +196,19 @@ class NativePlugin:
         try:
             return await asyncio.wait_for(fut, timeout=timeout)
         except asyncio.TimeoutError as exc:
-            self._pending.pop(req_id, None)
             raise SDKError("Action timed out; check actual state before retrying", code="TIMEOUT", uncertain=True) from exc
+        finally:
+            self._pending.pop(req_id, None)
 
     async def reply(
         self,
         event: dict[str, Any],
         content: str | dict[str, Any] | list[dict[str, Any]],
         *,
+        suggest_prompt: str | list[str | dict[str, str]] | None = None,
         timeout: float = 30.0,
     ) -> Any:
-        action, params = build_reply_call(event, content, self._reply_seq)
+        action, params = build_reply_call(event, content, self._reply_seq, suggest_prompt)
         return await self.call(action, params, timeout=timeout)
 
     def close(self) -> None:

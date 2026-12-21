@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .errors import SDKError
+from .stream import c2c_reply, suggestions
 
 EVENT_PERMISSIONS: tuple[str, ...] = (
     "group_message",
@@ -139,9 +140,14 @@ def build_reply_call(
     event: dict[str, Any],
     content: str | dict[str, Any] | list[dict[str, Any]],
     tracker: ReplySeqTracker,
+    suggest_prompt: str | list[str | dict[str, str]] | None = None,
 ) -> tuple[str, dict[str, Any]]:
     if not isinstance(event, dict):
         raise TypeError("event dict is required for reply()")
+    if suggest_prompt is None and isinstance(content, dict):
+        suggest_prompt = content.get("suggest_prompt")
+    if suggest_prompt is not None and not c2c_reply(event):
+        raise ValueError("Suggestions require an official C2C message")
     is_official = event.get("platform") == "official_bot" or event.get("protocol_id") in (9, 10)
     if is_official:
         scope = (
@@ -166,6 +172,10 @@ def build_reply_call(
             payload = dict(content)
         else:
             payload = {"content": str(content), "msg_type": 0}
+        if suggest_prompt is not None:
+            if payload.get("msg_type", 0) not in (0, 2) or any(payload.get(k) for k in ("media", "ark", "embed", "image")):
+                raise ValueError("Suggestions require text or markdown")
+            payload["suggest_prompt"] = suggestions(suggest_prompt)
         if msg_id and "msg_id" not in payload:
             payload["msg_id"] = msg_id
         if msg_id and "msg_seq" not in payload and scope in ("group", "c2c"):
@@ -208,7 +218,7 @@ def build_reply_call(
         }
     if post_type == "friend_message":
         sender = event.get("sender") or {}
-        return "send_private_msg", {
+        return "send_friend_msg", {
             "self_id": event["self_id"],
             "protocol_id": event["protocol_id"],
             "user_id": sender.get("user_id", event.get("user_id")),

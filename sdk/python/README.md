@@ -1,4 +1,4 @@
-# Mengka 统一 Python SDK (`mengka-sdk` v3.1.2)
+# Mengka 统一 Python SDK (`mengka-sdk` v3.2.0)
 
 Mengka 统一插件协议 **v3.1** 的官方 Python SDK，一套代码同时驱动 **官方机器人（WebSocket / Webhook）**、**安卓** 与 **Linux** 三平台账号，完整支持 **正向 WS / 反向 WS / HTTP / 托管 IPC (`native-ipc-v1`)** 四种通信方式。
 
@@ -49,6 +49,63 @@ async def main():
 
 asyncio.run(main())
 ```
+
+可下载 [SDK 3.2.0 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.2.0.md)，或对照 [QQbot 流式接口示例](https://mengka.net/api/ob_send_stream_message.html)。
+
+## 流式回复与单聊建议
+
+仅用于 QQbot 的单聊消息。普通文本或 Markdown 回复可带 1 至 3 条建议，每条最多 20 个字符。群、频道私信、媒体和普通 QQ 消息不支持此选项。
+
+```python
+await api.reply(event, "想了解什么？", suggest_prompt=["帮助", "查看示例"])
+```
+
+需要逐段展示时，把文本、同步或异步文本序列交给 `reply_stream`。以下示例每次传入新增文本。
+
+```python
+import asyncio
+
+task = asyncio.create_task(api.reply_stream(
+    event, ["你好", "，世界"], content_type="text",
+    min_interval=0.3, timeout=30, suggest_prompt=["继续"],
+))
+result = await task
+```
+
+`content_type` 可选 `text` 或 `markdown`。SDK 按顺序提交累计全文，首片立即发送，默认合并 0.3 秒内的新增文本（`min_interval` 低于 0.3 时按 0.3 计算），结束时提交剩余文本。返回结束片的平台响应，空输入返回 `None`。`timeout` 是每次调用的等待秒数。上层可用 `task.cancel()` 取消等待。取消、超时、断线或首片缺少 ID 时不会补发后续片，请先核对实际发送结果。
+
+## 指令注册与按钮回执
+
+在正向、反向 WebSocket 或托管 IPC 初始化后注册。以下代码使用已创建的 `api`。保留旧监听时请避免同一业务重复回复。
+
+```python
+import re
+import sys
+from mengka_sdk import PluginRouter
+
+router = PluginRouter(api, "demo.hello", ack_timeout=2)
+
+@router.command(re.compile(r"^/查 (.+)$"), scope="group", priority=10, cooldown=3, stop=True)
+async def lookup(event, match):
+    await api.reply(event, "查询 " + match[1])
+
+data = router.button_data("help")
+
+@router.on_button("help")
+async def help_button(event, ack_once):
+    if await ack_once(0):
+        print("已确认帮助按钮", file=sys.stderr)
+```
+
+`command` 支持精确字符串或 `re.compile` 表达式，`scope` 可选 `group`、`c2c`、`temp`、`channel`、`direct`。`priority` 越大越优先。`cooldown` 按账号、协议和用户计秒，`stop` 只停止当前路由器的后续匹配。`fallback=True` 只在普通规则都未匹配时触发。退出时用 `router.close()` 清理监听和计时器。
+
+把 `data` 填入 QQbot 回调按钮的 `action.data`。插件和动作名各限 1 至 64 位字母、数字、点、下划线、短横线。只有匹配 `mk:demo.hello:help` 的点击才会交给上面的处理器。订阅 `official_interaction` 并声明 `ob_ack_interaction`。默认 2 秒内检查用户权限并回执一次，重复或迟到的回执返回 `False`。`router.records` 保留最近 100 条记录，可传 `on_record` 同步回调接收状态，默认通过日志提醒超时。进程内按 AppID 和交互 ID 去重，窗口 5 分钟，上限 4096 条。请为不同进程使用独立按钮标识，勿再手工回执同一按钮。
+
+框架 v3.6.7 会对 `mk:<插件标识>:<动作>` 格式的按钮按 AppID 和 `interaction_id` 去重，防止多个实例重复提交。按钮标识只用于分发，敏感操作仍需核对点击者权限。
+
+## 本地开发监听
+
+每个外部插件放在独立目录，运行 `python -m mengka_sdk.dev bot.py`。监听入口所在目录中的 `.py` 文件，排除隐藏目录、虚拟环境、依赖、`data` 和 `logs`。先结束旧进程再重启当前插件，生产环境默认关闭，托管 IPC 不支持该命令。
 
 ## 获取好友会员信息
 

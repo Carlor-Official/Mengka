@@ -2974,7 +2974,7 @@ export interface ActionParams {
     "scope": string;
     /** 目标 user_openid。 */
     "target": string;
-    /** 官方流式分片参数（content_raw、index、input_state、msg_id、msg_seq、stream_msg_id 等）。 */
+    /** 单聊流式分片。使用 input_mode、input_state、index、content_type、content_raw、msg_id 和 msg_seq，首片省略 stream_msg_id，续片和结束片填入首片返回的 id。 */
     "payload": Record<string, unknown>;
     /** 可选字符串形式 AppID（与 self_id 二选一）。 */
     "app_id"?: string;

@@ -11020,7 +11020,7 @@ export const API_CONTRACTS = freeze({
         "type": "object",
         "typeLabel": "object",
         "required": true,
-        "description": "官方流式分片参数（content_raw、index、input_state、msg_id、msg_seq、stream_msg_id 等）。"
+        "description": "单聊流式分片。使用 input_mode、input_state、index、content_type、content_raw、msg_id 和 msg_seq，首片省略 stream_msg_id，续片和结束片填入首片返回的 id。"
       }
     ],
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"

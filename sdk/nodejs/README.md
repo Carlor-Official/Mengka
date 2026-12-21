@@ -1,4 +1,4 @@
-# Mengka Node.js SDK v3.1.2
+# Mengka Node.js SDK v3.2.0
 
 用于当前 Mengka 插件接口的 JavaScript / TypeScript 客户端，支持正向 WebSocket、反向 WebSocket、HTTP 和框架托管 IPC。Node.js 22 或更高版本。
 
@@ -202,8 +202,61 @@ Node.js 和 Python SDK 共享 380 项动作契约，含 95 项 `ob_*` 官方机�
 
 - 协议 ID：`protocol_id: 9`（官方机器人 WebSocket）、`protocol_id: 10`（官方机器人 Webhook），`self_id` 为官方机器人 AppID。
 - 新增事件权限：`official_interaction`（按钮/互动回调 `INTERACTION_CREATE`）与 `official_guild`（频道/子频道/成员/表态/论坛事件）；群聊与单聊消息继续复用 `group_message` / `friend_message`。
-- 跨平台统一回复助手：`await api.reply(event, '收到！')` 会自动识别 `event.protocol_id`——官方机器人自动附带 `msg_id` 与递增 `msg_seq` 并路由至 `ob_send_group_message` / `ob_send_c2c_message` / `ob_send_channel_message` / `ob_send_dms_message`，Android / Linux 账号自动路由至 `send_group_message` / `send_friend_message`。
+- `await api.reply(event, '收到！')` 自动选择动作。官方机器人调用 `ob_send_message`，群聊和单聊回复附带 `msg_id` 和递增的 `msg_seq`。Android / Linux 账号使用 `send_group_msg`、`send_friend_msg` 或 `send_group_temp_msg`。
 - 错误透传：调用 `ob_*` 动作遇到腾讯官方 API 拒绝时，`SDKError.officialResponse` 完整保留腾讯原始错误码、`trace_id` 及返回体。
+
+可下载 [SDK 3.2.0 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.2.0.md)，或对照 [QQbot 流式接口示例](https://mengka.net/api/ob_send_stream_message.html)。
+
+## 流式回复与单聊建议
+
+在 QQbot 的单聊消息处理器中使用。普通文本或 Markdown 回复可带 1 至 3 条建议，每条最多 20 个字符。群聊、频道私信、媒体和普通 QQ 消息不支持此选项。
+
+```js
+await api.reply(event, '想了解什么？', { suggestPrompt: ['帮助', '查看示例'] })
+```
+
+需要逐段展示时，把文本、同步迭代器或异步迭代器交给 `replyStream`。以下示例每次传入新增文本。
+
+```js
+const controller = new AbortController()
+const result = await api.replyStream(event, ['你好', '，世界'], {
+  contentType: 'text', minIntervalMs: 300, timeoutMs: 30000,
+  suggestPrompt: ['继续'], signal: controller.signal
+})
+```
+
+方法按顺序提交累计全文。`contentType` 可选 `text` 或 `markdown`。首片立即发送，默认合并 300 毫秒内的后续文本（`minIntervalMs` 低于 300 时按 300 计算），结束时提交剩余文本。返回结束片的平台响应，空输入返回 `undefined`。`timeoutMs` 为单次调用的等待时间。外部调用 `controller.abort()` 可停止等待。超时、取消、断线或首片未返回 ID 时不补发后续片。请先确认实际发送结果。
+
+## 指令注册与按钮回执
+
+在正向、反向 WebSocket 或托管 IPC 初始化后注册。以下代码使用已创建的 `api`。保留旧监听时请避免同一业务重复回复。
+
+```js
+import { PluginRouter } from './sdk/index.js'
+
+const router = new PluginRouter(api, 'demo.hello', {
+  ackTimeoutMs: 2000,
+  onRecord: record => console.error(record.status)
+})
+router.command(/^\/查 (.+)$/, async (event, match) => {
+  await api.reply(event, '查询 ' + match[1])
+}, { scope: 'group', priority: 10, cooldownMs: 3000, stop: true })
+
+const data = router.buttonData('help')
+router.onButton('help', async (event, ackOnce) => {
+  if (await ackOnce(0)) console.error('已确认帮助按钮')
+})
+```
+
+`command` 支持字符串精确匹配或正则，`scope` 可选 `group`、`c2c`、`temp`、`channel`、`direct`。`priority` 较大者优先。冷却按账号、协议与用户区分。`stop` 仅停止当前路由器的后续规则，`fallback: true` 只在普通规则均未命中时触发。两个注册方法都返回注销函数，`router.close()` 清理当前路由器的监听与计时器。
+
+把 `data` 填入 QQbot 回调按钮的 `action.data`。插件和动作名均限 1 至 64 位字母、数字、点、下划线、短横线。只有匹配 `mk:demo.hello:help` 的点击才会交给上面的处理器。订阅 `official_interaction` 并声明 `ob_ack_interaction`。默认 2 秒内检查用户权限并回执一次，重复或超时调用返回 `false`。`router.records` 保留最近 100 条记录，超时通过 `onRecord` 或标准错误提醒。去重按 AppID 和交互 ID 在进程内共享，窗口 5 分钟，上限 4096 条。请为不同进程使用不同按钮标识，勿再手工回执同一按钮。
+
+框架 v3.6.7 会对 `mk:<插件标识>:<动作>` 格式的按钮按 AppID 和 `interaction_id` 去重，防止多个实例重复提交。按钮标识只用于分发，敏感操作仍需核对点击者权限。
+
+## 本地开发监听
+
+每个外部插件放在独立目录，运行 `node sdk/dev.mjs bot.mjs`。监听入口所在目录内的 `.js`、`.mjs`、`.cjs`，排除隐藏目录、`node_modules`、`data` 和 `logs`。检测变化后先结束原进程，再启动当前插件。生产环境默认关闭，托管 IPC 不支持该命令。
 
 ## 示例
 

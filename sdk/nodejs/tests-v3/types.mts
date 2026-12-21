@@ -1,4 +1,4 @@
-import { createAPI, createHTTPAPI, createNativePlugin, type FrameworkEvent } from '../index.js'
+import { createAPI, createHTTPAPI, createNativePlugin, PluginRouter, type FrameworkEvent } from '../index.js'
 const api = createAPI({ url: 'ws://localhost:3001', token: 'test', name: 'test', version: '1.0.0', author: 'test' })
 void api.get_bot_list({})
 void api.get_bot_info({ self_id: 10001, protocol_id: 0 })
@@ -48,6 +48,19 @@ const receive = (event: FrameworkEvent) => {
 void api.ob_get_group_announces({ self_id: 102000001, scope: 'group', target: 'GRP_1' })
 void api.ob_send_message({ self_id: 102000001, scope: 'group', target: 'GRP_1', payload: { content: 'hi', msg_type: 0 } })
 api.on('event', receive)
+const routes = new PluginRouter(api, 'demo', { ackTimeoutMs: 1500 })
+routes.command('/ping', async (event) => {
+  await api.reply(event, 'pong', { suggestPrompt: ['继续'] })
+  await api.replyStream(event, ['a', 'b'], { minIntervalMs: 300, contentType: 'text' })
+  await ipc.replyStream(event, '文本')
+}, { scope: 'c2c', cooldownMs: 1000, priority: 1, stop: true })
+routes.onButton('go', async (_, ackOnce) => {
+  const ok: boolean = await ackOnce(0)
+  // @ts-expect-error state codes are restricted to 0..5
+  await ackOnce(6)
+  void ok
+})
+routes.close()
 // @ts-expect-error service node APIs are no longer part of the framework
 void api.get_node_list({})
 // @ts-expect-error manual device profile creation is no longer part of the framework

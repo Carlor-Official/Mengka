@@ -16,6 +16,7 @@ from .common import (
     validate_identity,
 )
 from .errors import SDKError
+from .stream import StreamReplies
 
 
 def _require_websockets():
@@ -28,7 +29,7 @@ def _require_websockets():
         ) from exc
 
 
-class _WSSessionBase:
+class _WSSessionBase(StreamReplies):
     def __init__(self) -> None:
         self._bus = EventBus()
         self._reply_seq = ReplySeqTracker()
@@ -75,23 +76,28 @@ class _WSSessionBase:
         self._pending[req_id] = fut
         try:
             await self._ws.send(json.dumps({"type": "action", "id": req_id, "action": action, "params": value}, ensure_ascii=False))
+        except asyncio.CancelledError:
+            self._pending.pop(req_id, None)
+            raise
         except Exception as exc:
             self._pending.pop(req_id, None)
             raise SDKError("Transport write failed; request may have executed", code="TRANSPORT", uncertain=True) from exc
         try:
             return await asyncio.wait_for(fut, timeout=timeout)
         except asyncio.TimeoutError as exc:
-            self._pending.pop(req_id, None)
             raise SDKError("Action timed out; check actual state before retrying", code="TIMEOUT", uncertain=True) from exc
+        finally:
+            self._pending.pop(req_id, None)
 
     async def reply(
         self,
         event: dict[str, Any],
         content: str | dict[str, Any] | list[dict[str, Any]],
         *,
+        suggest_prompt: str | list[str | dict[str, str]] | None = None,
         timeout: float = 30.0,
     ) -> Any:
-        action, params = build_reply_call(event, content, self._reply_seq)
+        action, params = build_reply_call(event, content, self._reply_seq, suggest_prompt)
         return await self.call(action, params, timeout=timeout)
 
     def __getattr__(self, name: str) -> Any:
