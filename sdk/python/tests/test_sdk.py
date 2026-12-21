@@ -5,6 +5,7 @@ import json
 import threading
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -71,6 +72,22 @@ class TestUnifiedPythonSDK(unittest.TestCase):
             with self.subTest(action=action):
                 self.assertIn("Free 至少需要 64 级，Plus 至少需要 32 级，Pro 不设 QQ 等级门槛", API_CONTRACTS[action]["usageConditions"])
         self.assertIn("Free 不可调用", API_CONTRACTS["get_login_qr"]["usageConditions"])
+
+    def test_netease_music_ark_preserves_playback_url(self):
+        api = create_http_api(url="https://example.com", token="test")
+        audio = "https://example.com/audio/123.mp3?part=a+b%2Bc&quality=high"
+        with patch.object(api._opener, "open") as send:
+            response = send.return_value.__enter__.return_value
+            response.status = 200
+            response.read.return_value = b'{"ok":true,"data":{"data":{"view":"music"}}}'
+            result = asyncio.run(api.get_music_ark(
+                self_id=10001, protocol_id=0, type="163", title="Song", content="Artist",
+                url="https://example.com/song/123", image="https://example.com/cover/123.jpg", audio=audio,
+            ))
+            request = send.call_args.args[0]
+            self.assertEqual(request.full_url, "https://example.com/api/get_music_ark")
+            self.assertEqual(json.loads(request.data)["audio"], audio)
+            self.assertEqual(result["data"]["view"], "music")
 
     def test_http_client_unified_reply_and_official_response(self):
         calls = []

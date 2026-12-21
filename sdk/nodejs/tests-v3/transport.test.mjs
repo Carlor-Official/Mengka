@@ -46,6 +46,22 @@ test('friend VIP helper keeps the friend, protocol and membership separate from 
   api.sender = request => api.receive({ type: 'action_result', id: request.id, ok: false, error: '无法判断会员身份' })
   await assert.rejects(api.get_friend_vip_info(params), /无法判断会员身份/)
 })
+test('NetEase music Ark preserves literal plus signs and existing URL escapes', async () => {
+  const audio = 'https://example.com/audio/123.mp3?part=a+b%2Bc&quality=high'
+  const api = new Session('ws')
+  api.ready = true
+  api.sender = request => {
+    assert.equal(request.action, 'get_music_ark')
+    assert.equal(request.params.type, '163')
+    assert.equal(request.params.audio, audio)
+    api.receive({ type: 'action_result', id: request.id, ok: true, data: { data: { view: 'music' } } })
+  }
+  const result = await api.get_music_ark({
+    self_id: 10001, protocol_id: 0, type: '163', title: 'Song', content: 'Artist',
+    url: 'https://example.com/song/123', image: 'https://example.com/cover/123.jpg', audio
+  })
+  assert.equal(result.data.view, 'music')
+})
 test('all current actions have object helpers, zero IDs preserved and legacy selectors rejected', async () => {
   assert.equal(API_ACTIONS.length, 380) // 377 public catalog entries and 3 managed IPC actions
   const api = new Session('ws'); api.ready = true

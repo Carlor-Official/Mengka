@@ -4,7 +4,7 @@ from .http_client import HTTPClient, create_http_api
 from .native_plugin import NativePlugin, create_native_plugin
 from .ws_client import ForwardWSClient, ReverseWSServer, create_api, create_reverse_api
 
-__version__ = "3.1.1"
+__version__ = "3.1.2"
 
 __all__ = [
     "__version__",

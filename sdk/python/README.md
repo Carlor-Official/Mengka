@@ -1,4 +1,4 @@
-# Mengka 统一 Python SDK (`mengka-sdk` v3.1.1)
+# Mengka 统一 Python SDK (`mengka-sdk` v3.1.2)
 
 Mengka 统一插件协议 **v3.1** 的官方 Python SDK，一套代码同时驱动 **官方机器人（WebSocket / Webhook）**、**安卓** 与 **Linux** 三平台账号，完整支持 **正向 WS / 反向 WS / HTTP / 托管 IPC (`native-ipc-v1`)** 四种通信方式。
 
@@ -65,6 +65,8 @@ print(vip["user_id"], vip["vip_type"], vip["vip_name"], vip["vip_level"])
 
 在异步函数中使用已连接的 `api`，将账号、群号和示例网址换成实际值。使用字符串 `"163"` 可兼容旧版框架。
 
+`audio` 请直接传入播放服务返回的完整音频链接，保留原有的 `+` 和 `%2B`，无需额外编码或解码。框架 v3.6.6 修复了使用默认签名服务时这些字符可能被改写的问题。若链接有有效期，请在发送前获取新链接。卡片生成后，链接过期仍可能导致无法播放。
+
 ```python
 account = {"self_id": 10001, "protocol_id": 0}
 result = await api.get_music_ark(
@@ -73,7 +75,7 @@ result = await api.get_music_ark(
     title="示例歌曲",
     content="示例歌手",
     url="https://example.com/song/123",
-    audio="https://example.com/audio/123.mp3",
+    audio="https://example.com/audio/123.mp3?part=a+b%2Bc&quality=high",
     image="https://example.com/cover/123.jpg",
 )
 message = [{"type": "ark", "data": result["data"]}]
