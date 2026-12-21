@@ -1,4 +1,26 @@
-# Mengka 统一 Python SDK (`mengka-sdk` v3.2.0)
+# Mengka 统一 Python SDK (`mengka-sdk` v3.3.0)
+
+## v3.6.8 插件回放
+
+在聊天管理中右键或长按收到的文字消息，选择「生成测试用例」。也可以从「API 调试 → 插件回放」创建。检查脱敏后的文本后，下载 JSON 样例，或创建一次性回放。
+
+在本 SDK 源码目录执行以下任一命令。在线模式会提示输入管理台生成的回放码，自动化测试可使用 `MENGKA_REPLAY_TOKEN`。只连接自己的 HTTPS 服务或本机地址。
+
+```sh
+python -m mengka_sdk.replay examples/replay.py mengka-case.json
+python -m mengka_sdk.replay examples/replay.py --connect http://127.0.0.1:7878
+python -m mengka_sdk.replay examples/replay.py --connect http://127.0.0.1:7878 --package plugin.zip
+```
+
+示例匹配群聊中的「签到」，回复「签到成功」。用自己的脚本路径替换示例，定义 `register(router, api)` 注册指令，复用生产插件的注册函数。通过参数里的 `api` 调用 SDK，不要在模块加载时创建生产连接。也可在本地测试中使用 `from mengka_sdk.replay import replay` 并调用 `await replay(register, sample)`。
+
+本机终端会显示规则序号、匹配状态、模拟调用和异常。命中且符合预期时退出码为 0。在线回放会把调用名、模拟回复与诊断结果传回管理台，10 分钟后失效。仅测试可信代码，插件自己的文件访问和网络请求不受模拟约束。关联插件只决定诊断的归属，不能授权代码安装或更新。
+
+如需将在线回放结果关联到可信的托管插件包，请在命令末尾追加 `--package 文件路径`。支持非空且不超过 512 MiB 的 `.zip`、`.tar.gz` 和 `.tgz` 文件。SDK 领取任务前在本机计算 SHA-256，只提交摘要，回放结束后再次核对。若文件已变更或无法读取，回放将标记为失败，请检查后重测。
+
+回放只运行指定模块的 `register(router, api)`，不会解压或启动包内程序。请自行确认注册模块与该构建产物一致，回放通过后仍需手动确认并安装同一个包。
+
+## 已发布的 SDK
 
 Mengka 统一插件协议 **v3.1** 的官方 Python SDK，一套代码同时驱动 **官方机器人（WebSocket / Webhook）**、**安卓** 与 **Linux** 三平台账号，完整支持 **正向 WS / 反向 WS / HTTP / 托管 IPC (`native-ipc-v1`)** 四种通信方式。
 
@@ -16,7 +38,7 @@ python -m pip install .
 python -m pip install ".[ws]"
 ```
 
-在插件项目目录中执行 `python -c "import mengka_sdk; print(mengka_sdk.__version__)"`，应输出 `3.2.0`。
+在插件项目目录中执行 `python -c "import mengka_sdk; print(mengka_sdk.__version__)"` 查看实际版本。
 
 ## 快速示例（一份代码通吃官方机器人 + 安卓 + Linux）
 

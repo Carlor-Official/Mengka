@@ -1,6 +1,6 @@
 {
   "name": "mengka-nt-node-sdk",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "private": true,
   "description": "Mengka Node.js 插件 SDK",
   "type": "module",
@@ -38,6 +38,7 @@
     "errors.js",
     "stream.js",
     "router.js",
+    "replay.mjs",
     "dev.mjs",
     "contracts.js",
     "contracts.d.ts",

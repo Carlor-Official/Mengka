@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mengka-sdk"
-version = "3.2.0"
+version = "3.3.0"
 description = "Mengka 统一 Python 插件 SDK（支持官方机器人、安卓、Linux 全三平台及正向WS/反向WS/HTTP/托管IPC）"
 readme = "README.md"
 requires-python = ">=3.10"

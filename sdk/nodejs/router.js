@@ -91,7 +91,7 @@ export class PluginRouter {
     return () => { this.commands = this.commands.filter(item => item !== rule) }
   }
 
-  async dispatch(event) {
+  async dispatch(event, trace) {
     if (this.closed) return false
     if (event.post_type === 'official_interaction') return this.dispatchButton(event)
     if (!Object.hasOwn(scopes, event.post_type)) return false
@@ -101,21 +101,24 @@ export class PluginRouter {
     const key = JSON.stringify([event.self_id, event.protocol_id, actor])
     for (const fallback of [false, true]) {
       let matched = false
-      for (const rule of this.commands) {
-        if (this.closed || rule.fallback !== fallback || (rule.scope && rule.scope !== scope)) continue
+      for (const [index, rule] of this.commands.entries()) {
+        if (this.closed || rule.fallback !== fallback) continue
+        if (rule.scope && rule.scope !== scope) { trace?.(index + 1, 'scope'); continue }
         const { pattern, cooldowns } = rule
         if (pattern instanceof RegExp) pattern.lastIndex = 0
         const match = typeof pattern === 'string' ? (text === pattern && [text]) : pattern.exec(text)
-        if (!match) continue
+        if (!match) { trace?.(index + 1, 'miss'); continue }
         matched = true
         if (rule.cooldownMs && actor != null) {
           const now = performance.now()
           if (cooldowns.get(key) > now) {
+            trace?.(index + 1, 'cooldown')
             if (rule.stop) break
             continue
           }
           remember(cooldowns, key, now + rule.cooldownMs)
         }
+        trace?.(index + 1, fallback ? 'fallback' : 'match')
         await rule.handler(event, match)
         if (rule.stop) break
       }

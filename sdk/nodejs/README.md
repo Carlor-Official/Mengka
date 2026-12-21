@@ -1,4 +1,26 @@
-# Mengka Node.js SDK v3.2.0
+# Mengka Node.js SDK v3.3.0
+
+## v3.6.8 插件回放
+
+在聊天管理中右键或长按收到的文字消息，选择「生成测试用例」。也可以从「API 调试 → 插件回放」创建。检查脱敏后的文本后，下载 JSON 样例，或创建一次性回放。
+
+在本 SDK 源码目录安装依赖后执行以下任一命令。在线模式会提示输入管理台生成的回放码，自动化测试可使用 `MENGKA_REPLAY_TOKEN`。只连接自己的 HTTPS 服务或本机地址。
+
+```sh
+node replay.mjs examples-v3/replay.mjs mengka-case.json
+node replay.mjs examples-v3/replay.mjs --connect http://127.0.0.1:7878
+node replay.mjs examples-v3/replay.mjs --connect http://127.0.0.1:7878 --package plugin.zip
+```
+
+示例匹配群聊中的「签到」，回复「签到成功」。用自己的模块路径替换示例，导出 `register(router, api)` 注册指令，复用生产插件的注册函数。通过参数里的 `api` 调用 SDK，不要在模块加载时创建生产连接。也可在本地测试中导入 `replay.mjs` 的 `replay(register, sample)`。
+
+本机终端会显示规则序号、匹配状态、模拟调用和异常。命中且符合预期时退出码为 0。在线回放会把调用名、模拟回复与诊断结果传回管理台，10 分钟后失效。仅测试可信代码，插件自己的文件访问和网络请求不受模拟约束。关联插件只决定诊断的归属，不能授权代码安装或更新。
+
+如需将在线回放结果关联到可信的托管插件包，请在命令末尾追加 `--package 文件路径`。支持非空且不超过 512 MiB 的 `.zip`、`.tar.gz` 和 `.tgz` 文件。SDK 领取任务前在本机计算 SHA-256，只提交摘要，回放结束后再次核对。若文件已变更或无法读取，回放将标记为失败，请检查后重测。
+
+回放只运行指定模块的 `register(router, api)`，不会解压或启动包内程序。请自行确认注册模块与该构建产物一致，回放通过后仍需手动确认并安装同一个包。
+
+## 已发布的 SDK
 
 用于当前 Mengka 插件接口的 JavaScript / TypeScript 客户端，支持正向 WebSocket、反向 WebSocket、HTTP 和框架托管 IPC。Node.js 22 或更高版本。
 
@@ -6,7 +28,7 @@
 
 ## 安装
 
-在 SDK 的 `package.json` 所在目录执行 `node -p "require('./package.json').version"`，应输出 `3.2.0`。执行 `npm ci --omit=dev` 安装运行依赖。将该目录作为项目中的本地依赖，或直接从 `index.js` 导入。
+在 SDK 的 `package.json` 所在目录执行 `node -p "require('./package.json').version"` 查看版本。执行 `npm ci --omit=dev` 安装运行依赖。将该目录作为项目中的本地依赖，或直接从 `index.js` 导入。
 
 ## WebSocket
 

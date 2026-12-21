@@ -164,7 +164,7 @@ class PluginRouter:
         except Exception:
             self._record("handler_error")
 
-    async def dispatch(self, event: dict[str, Any]) -> bool:
+    async def dispatch(self, event: dict[str, Any], *, trace: Callable | None = None) -> bool:
         post = event.get("post_type")
         if self._closed:
             return False
@@ -178,20 +178,30 @@ class PluginRouter:
         key = (event.get("self_id"), event.get("protocol_id"), actor)
         for fallback in (False, True):
             matched = False
-            for rule in tuple(self._commands):
-                if self._closed or rule.fallback != fallback or (rule.scope and rule.scope != scope):
+            for index, rule in enumerate(tuple(self._commands), start=1):
+                if self._closed or rule.fallback != fallback:
+                    continue
+                if rule.scope and rule.scope != scope:
+                    if trace:
+                        trace(index, "scope")
                     continue
                 match = rule.pattern.search(text)
                 if not match:
+                    if trace:
+                        trace(index, "miss")
                     continue
                 matched = True
                 if rule.cooldown and actor is not None:
                     now = time.monotonic()
                     if rule.cooldowns.get(key, 0) > now:
+                        if trace:
+                            trace(index, "cooldown")
                         if rule.stop:
                             break
                         continue
                     _remember(rule.cooldowns, key, now + rule.cooldown)
+                if trace:
+                    trace(index, "fallback" if fallback else "match")
                 await _invoke(rule.handler, event, match)
                 if rule.stop:
                     break
