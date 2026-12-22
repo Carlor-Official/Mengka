@@ -96,18 +96,26 @@ chmod +x ./mengka
 
 ### 3. 完成初始化
 
-1. `Mengka-Desktop.exe` 启动后自动进入初始化向导；命令行模式请打开终端显示的完整初始化地址（含访问码）。
+1. `Mengka-Desktop.exe` 启动后自动进入初始化向导。命令行模式请打开终端显示的完整初始化地址（含访问码），不要分享访问码。
 2. 输入注册卡，阅读并确认使用协议与隐私说明。
 3. 设置管理员账号和密码。
 4. 完成后进入框架控制台，使用管理员账号登录。
 
-已有部署需要换机时，可在原部署发起迁移并在新部署中完成确认；无法访问原部署时，联系管理员核验后恢复。迁移完成后旧部署失效，账号数据和插件数据需另行备份、搬迁。
+命令行启动优先显示已配置的访问地址。未配置时优先显示可识别的公网地址，没有公网地址时再显示内网地址。显示的地址不会自动开放端口或配置反向代理。
+
+已有部署需要换机时，可在原部署发起迁移并在新部署中完成确认。无法访问原部署时，联系管理员核验后恢复。迁移完成后旧部署失效，账号数据和插件数据需另行备份、搬迁。
 
 ### 4. 添加账号
 
 在账号列表点击“添加账号”，按需选择 **`QQbot`**、**`Android`** 或 **`Linux`** 平台：
 - **`QQbot`**：填写 `AppID`、`AppSecret` 与接入模式（`Webhook` / `WebSocket`）即可快速启动，并支持在控制台管理频道、日程、成员、公告与审计日志。
 - **`Android` / `Linux`**：填写 QQ 信息并选择协议（如 `QQ Phone`、`QQ Pad`、`TIM Phone`、`TIM Pad`、`QQ`），框架自动生成专属设备指纹，发起登录后按提示完成验证。
+
+### 5. 配置 QQbot Webhook（按需）
+
+从 v3.7.0 起，可以在添加账号或选择「复制回调地址」时单独填写公网 HTTPS 地址。若使用反向代理，请将生成的回调路径转发到框架。保存并启动机器人后，把完整链接填到 QQ 开放平台的「事件订阅与回调」中，选择接收的事件并保存验证。
+
+已正常接收消息的机器人无需重新配置。只为接收 QQ 回调时，保留原有的「外部访问」设置即可。详见 [v3.7.0 更新日志](./release-notes/release-notes-v3.7.0.md)。
 
 ## 插件市场与插件开发
 
@@ -119,9 +127,9 @@ chmod +x ./mengka
 
 ### SDK 版本与下载
 
-Node.js 和 Python SDK **v3.3.1** 均适用于插件协议 v3.1，支持[流式回复](https://mengka.net/api/ob_send_stream_message.html)、单聊建议、指令注册、按钮回执和本地开发监听。用法见 [SDK 3.3.1 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.3.1.md)。
+Node.js 和 Python SDK **v3.3.2** 均适用于插件协议 v3.1，支持[流式回复](https://mengka.net/api/ob_send_stream_message.html)、单聊建议、指令注册、按钮回执和本地开发监听。用法见 [SDK 3.3.2 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.3.2.md)。
 
-框架 v3.6.9 支持永久 MCP 只读授权，重启后仍可用，管理员可随时撤销。临时授权不会自动转为永久。
+自框架 v3.6.9 起，MCP 支持永久只读授权，重启后仍可用，管理员可随时撤销。临时授权不会自动转为永久。
 
 在聊天管理中可将消息转为测试用例，用 SDK 在本机回放指令，核对模拟回复，再用 `--package` 关联待导入的托管插件包。详见[插件回放与 MCP 只读授权](./sdk/developer-tools.md)和[官网开发工具文档](https://mengka.net/development/developer-tools.html)。
 
@@ -129,15 +137,15 @@ Node.js 和 Python SDK **v3.3.1** 均适用于插件协议 v3.1，支持[流式�
 
 ### Node.js SDK（统一协议 v3.1）
 
-Node.js SDK **v3.3.1** 支持 HTTP、正向与反向 WebSocket、托管 IPC，包含 **380 项** 动作契约（含 377 项公开目录条目和 3 项托管委托动作）及 TypeScript 类型定义。已移除的动作保留兼容提示。
+Node.js SDK **v3.3.2** 支持 HTTP、正向与反向 WebSocket、托管 IPC，包含 **380 项** 动作契约（含 377 项公开目录条目和 3 项托管委托动作）及 TypeScript 类型定义。已移除的动作保留兼容提示。
 
-下载 [v3.3.1 正式版 Node.js SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip.sha256)，或查看 [源码与安装说明](./sdk/nodejs/)。详细文档见 [Node.js SDK 文档](https://mengka.net/development/nodejs-sdk.html)（需要 Node.js 22+）。
+下载 [v3.3.2 正式版 Node.js SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip.sha256)，或查看 [源码与安装说明](./sdk/nodejs/)。详细文档见 [Node.js SDK 文档](https://mengka.net/development/nodejs-sdk.html)（需要 Node.js 22+）。
 
 ### Python SDK（统一协议 v3.1）
 
-Python SDK **v3.3.1**（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托管 IPC，与 Node.js SDK 共享同一套 380 项 v3.1 统一契约。
+Python SDK **v3.3.2**（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托管 IPC，与 Node.js SDK 共享同一套 380 项 v3.1 统一契约。
 
-下载 [v3.3.1 正式版 Python SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)，或查看 [源码与安装说明](./sdk/python/)。详细文档见 [Python SDK 文档](https://mengka.net/development/python-sdk.html)（需要 Python 3.10+）。
+下载 [v3.3.2 正式版 Python SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)，或查看 [源码与安装说明](./sdk/python/)。详细文档见 [Python SDK 文档](https://mengka.net/development/python-sdk.html)（需要 Python 3.10+）。
 
 ## 数据与更新
 
@@ -153,6 +161,13 @@ Python SDK **v3.3.1**（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托�
 <summary><strong>管理页面无法打开</strong></summary>
 
 Windows 桌面版直接通过客户端窗口访问；命令行或服务器远程部署时确认框架已启动，检查防火墙与反向代理配置（代理需支持 WebSocket）。
+
+</details>
+
+<details>
+<summary><strong>外部访问地址填错，新地址打不开，旧页面又不能保存</strong></summary>
+
+在原先可信的后台打开登录页或「外部访问」设置，选择「恢复自动识别」，填写管理员账号、密码和图形验证码。恢复后可以从原地址重新登录或继续编辑，无需删除账号或清理缓存。若地址由服务器环境变量指定，请修改或清除对应设置后重启框架。
 
 </details>
 
