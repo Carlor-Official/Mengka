@@ -1,6 +1,10 @@
-# Mengka 统一 Python SDK (`mengka-sdk` v3.3.0)
+# Mengka 统一 Python SDK (`mengka-sdk` v3.3.1)
 
-## v3.6.8 插件回放
+## v3.6.9 开发工具
+
+在管理台「API 调试 → MCP 授权」勾选需要的只读工具。选择「永久」创建的授权在框架重启后仍可使用，管理员可随时撤销。已有临时授权不会转为永久。永久授权不延长回放任务的有效期。
+
+### 插件回放
 
 在聊天管理中右键或长按收到的文字消息，选择「生成测试用例」。也可以从「API 调试 → 插件回放」创建。核对脱敏文本后，下载 JSON 样例或创建一次性回放。操作步骤详见[插件回放与 MCP 只读授权](https://mengka.net/development/developer-tools.html)。
 
@@ -26,7 +30,7 @@ Mengka 统一插件协议 **v3.1** 的官方 Python SDK，一套代码同时驱�
 
 ## 安装
 
-从 GitHub 下载 [v3.3.0 正式版 ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip)（[SHA256](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)），解压后即可安装。
+从 GitHub 下载 [v3.3.1 正式版 ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip)（[SHA256](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)），解压后即可安装。
 
 使用 Python 3.10 或更高版本，在包含 `pyproject.toml` 的目录中按需选择一条命令。参见[官网文档](https://mengka.net/development/python-sdk.html)。
 
@@ -76,7 +80,7 @@ async def main():
 asyncio.run(main())
 ```
 
-下载 [SDK 3.3.0 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.3.0.md)，或对照 [QQbot 流式接口示例](https://mengka.net/api/ob_send_stream_message.html)。
+下载 [SDK 3.3.1 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.3.1.md)，或对照 [QQbot 流式接口示例](https://mengka.net/api/ob_send_stream_message.html)。
 
 ## 流式回复与单聊建议
 

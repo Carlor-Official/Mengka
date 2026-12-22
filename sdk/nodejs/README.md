@@ -1,6 +1,10 @@
-# Mengka Node.js SDK v3.3.0
+# Mengka Node.js SDK v3.3.1
 
-## v3.6.8 插件回放
+## v3.6.9 开发工具
+
+在管理台「API 调试 → MCP 授权」勾选需要的只读工具。选择「永久」创建的授权在框架重启后仍可使用，管理员可随时撤销。已有临时授权不会转为永久。永久授权不延长回放任务的有效期。
+
+### 插件回放
 
 在聊天管理中右键或长按收到的文字消息，选择「生成测试用例」。也可以从「API 调试 → 插件回放」创建。核对脱敏文本后，下载 JSON 样例或创建一次性回放。操作步骤详见[插件回放与 MCP 只读授权](https://mengka.net/development/developer-tools.html)。
 
@@ -24,7 +28,7 @@ node replay.mjs examples-v3/replay.mjs --connect http://127.0.0.1:7878 --package
 
 用于当前 Mengka 插件接口的 JavaScript / TypeScript 客户端，支持正向 WebSocket、反向 WebSocket、HTTP 和框架托管 IPC。Node.js 22 或更高版本。
 
-从 GitHub 下载 [v3.3.0 正式版 ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip)（[SHA256](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip.sha256)），解压后即可安装。接入说明见 [官网文档](https://mengka.net/development/nodejs-sdk.html)。
+从 GitHub 下载 [v3.3.1 正式版 ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip)（[SHA256](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip.sha256)），解压后即可安装。接入说明见 [官网文档](https://mengka.net/development/nodejs-sdk.html)。
 
 ## 安装
 
@@ -227,7 +231,7 @@ Node.js 和 Python SDK 共享 380 项动作契约，含 95 项 `ob_*` 官方机�
 - `await api.reply(event, '收到！')` 自动选择动作。官方机器人调用 `ob_send_message`，群聊和单聊回复附带 `msg_id` 和递增的 `msg_seq`。Android / Linux 账号使用 `send_group_msg`、`send_friend_msg` 或 `send_group_temp_msg`。
 - 错误透传：调用 `ob_*` 动作遇到腾讯官方 API 拒绝时，`SDKError.officialResponse` 完整保留腾讯原始错误码、`trace_id` 及返回体。
 
-下载 [SDK 3.3.0 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.3.0.md)，或对照 [QQbot 流式接口示例](https://mengka.net/api/ob_send_stream_message.html)。
+下载 [SDK 3.3.1 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.3.1.md)，或对照 [QQbot 流式接口示例](https://mengka.net/api/ob_send_stream_message.html)。
 
 ## 流式回复与单聊建议
 

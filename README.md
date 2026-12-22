@@ -119,23 +119,25 @@ chmod +x ./mengka
 
 ### SDK 版本与下载
 
-Node.js 和 Python SDK **v3.3.0** 均适用于插件协议 v3.1，支持[流式回复](https://mengka.net/api/ob_send_stream_message.html)、单聊建议、指令注册、按钮回执和本地开发监听。用法见 [SDK 3.3.0 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.3.0.md)。
+Node.js 和 Python SDK **v3.3.1** 均适用于插件协议 v3.1，支持[流式回复](https://mengka.net/api/ob_send_stream_message.html)、单聊建议、指令注册、按钮回执和本地开发监听。用法见 [SDK 3.3.1 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.3.1.md)。
 
-在框架 v3.6.8 中，可以将聊天消息转为测试用例，用 SDK 在本机回放指令，核对模拟回复，再用 `--package` 关联待导入的托管插件包。详见[插件回放与 MCP 只读授权](./sdk/developer-tools.md)和[官网开发工具文档](https://mengka.net/development/developer-tools.html)。
+框架 v3.6.9 支持永久 MCP 只读授权，重启后仍可用，管理员可随时撤销。临时授权不会自动转为永久。
+
+在聊天管理中可将消息转为测试用例，用 SDK 在本机回放指令，核对模拟回复，再用 `--package` 关联待导入的托管插件包。详见[插件回放与 MCP 只读授权](./sdk/developer-tools.md)和[官网开发工具文档](https://mengka.net/development/developer-tools.html)。
 
 自框架 v3.6.7 起，`mk:<插件标识>:<动作>` 格式的按钮按机器人 AppID 和 `interaction_id` 去重，避免多个实例重复提交同一回执。
 
 ### Node.js SDK（统一协议 v3.1）
 
-Node.js SDK **v3.3.0** 支持 HTTP、正向与反向 WebSocket、托管 IPC，包含 **380 项** 动作契约（含 377 项公开目录条目和 3 项托管委托动作）及 TypeScript 类型定义。已移除的动作保留兼容提示。
+Node.js SDK **v3.3.1** 支持 HTTP、正向与反向 WebSocket、托管 IPC，包含 **380 项** 动作契约（含 377 项公开目录条目和 3 项托管委托动作）及 TypeScript 类型定义。已移除的动作保留兼容提示。
 
-下载 [v3.3.0 正式版 Node.js SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip.sha256)，或查看 [源码与安装说明](./sdk/nodejs/)。详细文档见 [Node.js SDK 文档](https://mengka.net/development/nodejs-sdk.html)（需要 Node.js 22+）。
+下载 [v3.3.1 正式版 Node.js SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip.sha256)，或查看 [源码与安装说明](./sdk/nodejs/)。详细文档见 [Node.js SDK 文档](https://mengka.net/development/nodejs-sdk.html)（需要 Node.js 22+）。
 
 ### Python SDK（统一协议 v3.1）
 
-Python SDK **v3.3.0**（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托管 IPC，与 Node.js SDK 共享同一套 380 项 v3.1 统一契约。
+Python SDK **v3.3.1**（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托管 IPC，与 Node.js SDK 共享同一套 380 项 v3.1 统一契约。
 
-下载 [v3.3.0 正式版 Python SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)，或查看 [源码与安装说明](./sdk/python/)。详细文档见 [Python SDK 文档](https://mengka.net/development/python-sdk.html)（需要 Python 3.10+）。
+下载 [v3.3.1 正式版 Python SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)，或查看 [源码与安装说明](./sdk/python/)。详细文档见 [Python SDK 文档](https://mengka.net/development/python-sdk.html)（需要 Python 3.10+）。
 
 ## 数据与更新
 
