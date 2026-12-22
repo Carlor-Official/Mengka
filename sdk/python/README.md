@@ -1,10 +1,14 @@
-# Mengka 统一 Python SDK (`mengka-sdk` v3.3.2)
+# Mengka 统一 Python SDK (`mengka-sdk` v3.3.3)
 
-## Mengka v3.7.0 接入说明
+## Mengka v3.7.1 接入说明
 
-SDK v3.3.2 沿用插件协议 v3.1，现有插件无需修改连接方式或事件处理代码。
+SDK v3.3.3 沿用插件协议 v3.1，现有插件无需修改连接方式或事件处理代码。
 
-使用 QQbot Webhook 时，先在框架保存并启动机器人，再将账号面板复制的完整 HTTPS 回调链接填到 QQ 开放平台并保存。若从本机或内网访问后台，可在 Webhook 面板单独填写公网地址，无需修改「外部访问」。已能正常接收事件的机器人无需重新配置。
+框架提供免费公网 IP SSL 证书申请功能。已有 HTTPS 回调可继续使用。
+
+首次申请时，在账号的 Webhook 面板选择「免费 IP 证书」，核对自动填入的公网 IP，确保公网 TCP 443 端口可用且能直达框架，再申请并启用。详见[申请与续期指南](https://mengka.net/deploy/#webhook-ip-ssl)。
+
+同一框架的 Webhook 机器人共用证书和自动续期设置。每个机器人都要使用自己的回调地址。保存并启动机器人后，复制对应 AppID 的完整 HTTPS 链接到 QQ 开放平台，保存验证并选择订阅事件。续期成功后无需更改链接，也无需修改框架的「外部访问」。
 
 调用 `create_api` 时，仍使用插件服务地址。回调链接仅供 QQ 开放平台推送事件。若平台验址成功但插件未收到消息，先核对订阅的事件并查看框架账号的「接入诊断」，再检查插件权限和指令匹配。
 
@@ -38,7 +42,7 @@ Mengka 统一插件协议 **v3.1** 的官方 Python SDK，一套代码同时驱�
 
 ## 安装
 
-从 GitHub 下载 [v3.3.2 正式版 ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip)（[SHA256](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)），解压后即可安装。
+从 GitHub 下载 [v3.3.3 正式版 ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip)（[SHA256](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)），解压后即可安装。
 
 使用 Python 3.10 或更高版本，在包含 `pyproject.toml` 的目录中按需选择一条命令。参见[官网文档](https://mengka.net/development/python-sdk.html)。
 
@@ -88,7 +92,7 @@ async def main():
 asyncio.run(main())
 ```
 
-下载 [SDK 3.3.2 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.3.2.md)，或对照 [QQbot 流式接口示例](https://mengka.net/api/ob_send_stream_message.html)。
+下载 [SDK 3.3.3 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.3.3.md)，或对照 [QQbot 流式接口示例](https://mengka.net/api/ob_send_stream_message.html)。
 
 ## 流式回复与单聊建议
 

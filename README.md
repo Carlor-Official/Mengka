@@ -113,9 +113,12 @@ chmod +x ./mengka
 
 ### 5. 配置 QQbot Webhook（按需）
 
-从 v3.7.0 起，可以在添加账号或选择「复制回调地址」时单独填写公网 HTTPS 地址。若使用反向代理，请将生成的回调路径转发到框架。保存并启动机器人后，把完整链接填到 QQ 开放平台的「事件订阅与回调」中，选择接收的事件并保存验证。
+从 v3.7.1 起，框架提供免费公网 IP SSL 证书申请功能。已正常接收消息的机器人无需重新配置。
 
-已正常接收消息的机器人无需重新配置。只为接收 QQ 回调时，保留原有的「外部访问」设置即可。详见 [v3.7.0 更新日志](./release-notes/release-notes-v3.7.0.md)。
+- **已有 HTTPS**。在账号的 Webhook 面板填写公网 HTTPS 地址。使用反向代理时，请将生成的回调路径转发到框架。
+- **没有域名**。选择「免费 IP 证书」，核对框架自动填入的公网 IP。确认公网 TCP 443 端口已放行、未被占用且能直达框架，再按提示申请并启用。自动续期默认开启，续签后新证书自动生效。
+
+同一框架只需申请一次。保存并启动机器人后，分别复制各自的回调地址，到 QQ 开放平台保存验证并订阅事件。接收回调无需修改「外部访问」。详见[申请与续期指南](https://mengka.net/deploy/#webhook-ip-ssl)和 [v3.7.1 更新日志](./release-notes/release-notes-v3.7.1.md)。
 
 ## 插件市场与插件开发
 
@@ -127,7 +130,7 @@ chmod +x ./mengka
 
 ### SDK 版本与下载
 
-Node.js 和 Python SDK **v3.3.2** 均适用于插件协议 v3.1，支持[流式回复](https://mengka.net/api/ob_send_stream_message.html)、单聊建议、指令注册、按钮回执和本地开发监听。用法见 [SDK 3.3.2 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.3.2.md)。
+Node.js 和 Python SDK **v3.3.3** 均适用于插件协议 v3.1，支持[流式回复](https://mengka.net/api/ob_send_stream_message.html)、单聊建议、指令注册、按钮回执和本地开发监听。用法见 [SDK 3.3.3 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.3.3.md)。
 
 自框架 v3.6.9 起，MCP 支持永久只读授权，重启后仍可用，管理员可随时撤销。临时授权不会自动转为永久。
 
@@ -137,19 +140,20 @@ Node.js 和 Python SDK **v3.3.2** 均适用于插件协议 v3.1，支持[流式�
 
 ### Node.js SDK（统一协议 v3.1）
 
-Node.js SDK **v3.3.2** 支持 HTTP、正向与反向 WebSocket、托管 IPC，包含 **380 项** 动作契约（含 377 项公开目录条目和 3 项托管委托动作）及 TypeScript 类型定义。已移除的动作保留兼容提示。
+Node.js SDK **v3.3.3** 支持 HTTP、正向与反向 WebSocket、托管 IPC，包含 **380 项** 动作契约（含 377 项公开目录条目和 3 项托管委托动作）及 TypeScript 类型定义。已移除的动作保留兼容提示。
 
-下载 [v3.3.2 正式版 Node.js SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip.sha256)，或查看 [源码与安装说明](./sdk/nodejs/)。详细文档见 [Node.js SDK 文档](https://mengka.net/development/nodejs-sdk.html)（需要 Node.js 22+）。
+下载 [v3.3.3 正式版 Node.js SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip.sha256)，或查看 [源码与安装说明](./sdk/nodejs/)。详细文档见 [Node.js SDK 文档](https://mengka.net/development/nodejs-sdk.html)（需要 Node.js 22+）。
 
 ### Python SDK（统一协议 v3.1）
 
-Python SDK **v3.3.2**（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托管 IPC，与 Node.js SDK 共享同一套 380 项 v3.1 统一契约。
+Python SDK **v3.3.3**（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托管 IPC，与 Node.js SDK 共享同一套 380 项 v3.1 统一契约。
 
-下载 [v3.3.2 正式版 Python SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)，或查看 [源码与安装说明](./sdk/python/)。详细文档见 [Python SDK 文档](https://mengka.net/development/python-sdk.html)（需要 Python 3.10+）。
+下载 [v3.3.3 正式版 Python SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)，或查看 [源码与安装说明](./sdk/python/)。详细文档见 [Python SDK 文档](https://mengka.net/development/python-sdk.html)（需要 Python 3.10+）。
 
 ## 数据与更新
 
 - 运行数据保存在安装目录中的 `data`，更新前请备份数据与插件目录。
+- v3.7.1 改善了后台重启与在线更新期间的 Webhook 消息接收。首次从旧版升级时仍可能短暂中断，回调接续从升级后的下一次后台重启或在线更新起生效。
 - 推荐使用管理台顶部的 **在线更新**。下载由当前安装的版本执行。从旧版升级到 v3.6.5 后，后续在线更新可在大包下载变慢或中断时自动切换到分片下载。详见[升级检查单](https://mengka.net/releases/upgrade.html)。
 - Windows 旧版在线更新至 v3.6.0 或更高版本时会补齐 `Mengka-Desktop.exe`。无头环境请使用 `mengka.exe --headless`。手动更新时，程序与 `public` 静态资源需配套替换。
 - 安装包不包含用户账号、运行数据库、日志或私钥。
