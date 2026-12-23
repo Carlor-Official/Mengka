@@ -120,6 +120,15 @@ chmod +x ./mengka
 
 同一框架只需申请一次。保存并启动机器人后，分别复制各自的回调地址，到 QQ 开放平台保存验证并订阅事件。接收回调无需修改「外部访问」。详见[申请与续期指南](https://mengka.net/deploy/#webhook-ip-ssl)和 [v3.7.1 更新日志](./release-notes/release-notes-v3.7.1.md)。
 
+### 6. 绑定官方机器人群资料（按需）
+
+从 v3.7.2 起，在聊天管理或群组管理中打开「绑定群聊」。管理员核对并确认后，两处都会显示群名称、群号和头像。可按群名或群号搜索，也可以单独设置显示名称。
+
+- **绑定码**。选择框架中已加入该群的在线普通 QQ 账号，生成绑定码。请另一位群成员在群内 @ 官方机器人并发送 `绑定 绑定码`，将后面的绑定码替换为本次生成的数字。绑定后支持定期同步群名和手动刷新。
+- **群内登记**。没有同群普通 QQ 账号时，群成员可在群内 @ 官方机器人并发送 `绑定群聊 群号 群名`，将群号和群名替换为实际信息。此方式下群名变更需手动更新。
+
+解绑会保留原有备注和标签。详见 [v3.7.2 更新日志](./release-notes/release-notes-v3.7.2.md)。
+
 ## 插件市场与插件开发
 
 在框架管理台进入 **插件服务 → 插件市场**（或访问[官网插件市场](https://mengka.net/plugins.html)），即可浏览并一键安装托管 IPC 插件、查看独立服务接入步骤或直达 Discord 社区插件原帖。
@@ -130,7 +139,7 @@ chmod +x ./mengka
 
 ### SDK 版本与下载
 
-Node.js 和 Python SDK **v3.3.3** 均适用于插件协议 v3.1，支持[流式回复](https://mengka.net/api/ob_send_stream_message.html)、单聊建议、指令注册、按钮回执和本地开发监听。用法见 [SDK 3.3.3 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.3.3.md)。
+Node.js 和 Python SDK **v3.3.4** 均适用于插件协议 v3.1，支持[流式回复](https://mengka.net/api/ob_send_stream_message.html)、单聊建议、指令注册、按钮回执和本地开发监听。用法见 [SDK 3.3.4 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.3.4.md)。
 
 自框架 v3.6.9 起，MCP 支持永久只读授权，重启后仍可用，管理员可随时撤销。临时授权不会自动转为永久。
 
@@ -140,19 +149,20 @@ Node.js 和 Python SDK **v3.3.3** 均适用于插件协议 v3.1，支持[流式�
 
 ### Node.js SDK（统一协议 v3.1）
 
-Node.js SDK **v3.3.3** 支持 HTTP、正向与反向 WebSocket、托管 IPC，包含 **380 项** 动作契约（含 377 项公开目录条目和 3 项托管委托动作）及 TypeScript 类型定义。已移除的动作保留兼容提示。
+Node.js SDK **v3.3.4** 支持 HTTP、正向与反向 WebSocket、托管 IPC，包含 **380 项** 动作契约（含 377 项公开目录条目和 3 项托管委托动作）及 TypeScript 类型定义。已移除的动作保留兼容提示。
 
-下载 [v3.3.3 正式版 Node.js SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip.sha256)，或查看 [源码与安装说明](./sdk/nodejs/)。详细文档见 [Node.js SDK 文档](https://mengka.net/development/nodejs-sdk.html)（需要 Node.js 22+）。
+下载 [v3.3.4 正式版 Node.js SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip.sha256)，或查看 [源码与安装说明](./sdk/nodejs/)。详细文档见 [Node.js SDK 文档](https://mengka.net/development/nodejs-sdk.html)（需要 Node.js 22+）。
 
 ### Python SDK（统一协议 v3.1）
 
-Python SDK **v3.3.3**（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托管 IPC，与 Node.js SDK 共享同一套 380 项 v3.1 统一契约。
+Python SDK **v3.3.4**（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托管 IPC，与 Node.js SDK 共享同一套 380 项 v3.1 统一契约。
 
-下载 [v3.3.3 正式版 Python SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)，或查看 [源码与安装说明](./sdk/python/)。详细文档见 [Python SDK 文档](https://mengka.net/development/python-sdk.html)（需要 Python 3.10+）。
+下载 [v3.3.4 正式版 Python SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)，或查看 [源码与安装说明](./sdk/python/)。详细文档见 [Python SDK 文档](https://mengka.net/development/python-sdk.html)（需要 Python 3.10+）。
 
 ## 数据与更新
 
 - 运行数据保存在安装目录中的 `data`，更新前请备份数据与插件目录。
+- 从 v3.7.2 起，框架会在本地保留近期的 Android 账号脱敏诊断记录。如遇换票失败，请记下发生时间，先保留账号和缓存。请勿在公开渠道上传完整日志。
 - v3.7.1 改善了后台重启与在线更新期间的 Webhook 消息接收。首次从旧版升级时仍可能短暂中断，回调接续从升级后的下一次后台重启或在线更新起生效。
 - 推荐使用管理台顶部的 **在线更新**。下载由当前安装的版本执行。从旧版升级到 v3.6.5 后，后续在线更新可在大包下载变慢或中断时自动切换到分片下载。详见[升级检查单](https://mengka.net/releases/upgrade.html)。
 - Windows 旧版在线更新至 v3.6.0 或更高版本时会补齐 `Mengka-Desktop.exe`。无头环境请使用 `mengka.exe --headless`。手动更新时，程序与 `public` 静态资源需配套替换。

@@ -18,6 +18,7 @@ from mengka_sdk import (
     create_http_api,
     create_native_plugin,
 )
+from mengka_sdk.common import ReplySeqTracker, build_reply_call
 
 
 class _PipeStream:
@@ -88,6 +89,24 @@ class TestUnifiedPythonSDK(unittest.TestCase):
             self.assertEqual(request.full_url, "https://example.com/api/get_music_ark")
             self.assertEqual(json.loads(request.data)["audio"], audio)
             self.assertEqual(result["data"]["view"], "music")
+
+    def test_official_group_reply_keeps_openid_with_local_display_metadata(self):
+        tracker = ReplySeqTracker()
+        for pid in (9, 10):
+            original = {
+                "platform": "official_bot", "post_type": "group_message", "scope": "group",
+                "protocol_id": pid, "self_id": 102000000 + pid, "msg_id": f"message-{pid}",
+                "group_id": 123456789, "group_name": "示例群", "union_group_openid": "UNION_EXAMPLE",
+            }
+            group = f"GROUP_{pid}"
+            for seq, field in enumerate(("target", "group_openid"), start=1):
+                call = build_reply_call({**original, field: group}, "收到", tracker)
+                self.assertEqual(call, ("ob_send_message", {
+                    "self_id": original["self_id"], "protocol_id": pid, "scope": "group", "target": group,
+                    "payload": {"content": "收到", "msg_type": 0, "msg_id": original["msg_id"], "msg_seq": seq},
+                }))
+            with self.assertRaisesRegex(TypeError, "missing target"):
+                build_reply_call(original, "收到", tracker)
 
     def test_http_client_unified_reply_and_official_response(self):
         calls = []

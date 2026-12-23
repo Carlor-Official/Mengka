@@ -3,6 +3,32 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { createHTTPAPI, API_ACTIONS, EVENT_PERMISSIONS, SDKError } from '../index.js'
+import { createReplyHelper } from '../common.js'
+
+test('official group replies keep the bot OpenID even with local display metadata', async () => {
+  const calls = []
+  const reply = createReplyHelper((action, params) => calls.push({ action, params }))
+  for (const protocol_id of [9, 10]) {
+    const original = {
+      platform: 'official_bot', post_type: 'group_message', scope: 'group',
+      protocol_id, self_id: 102000000 + protocol_id, msg_id: 'message-' + protocol_id,
+      group_id: 123456789, group_name: '示例群', union_group_openid: 'UNION_EXAMPLE'
+    }
+    const id = 'GROUP_' + protocol_id
+    for (const field of ['target', 'group_openid']) {
+      await reply({ ...original, [field]: id }, '收到')
+      assert.deepEqual(calls.pop(), {
+        action: 'ob_send_message',
+        params: {
+          self_id: original.self_id, protocol_id, scope: 'group', target: id,
+          payload: { content: '收到', msg_type: 0, msg_id: original.msg_id, msg_seq: field === 'target' ? 1 : 2 }
+        }
+      })
+    }
+    assert.throws(() => reply(original, '收到'), /missing target/)
+    assert.equal(calls.length, 0)
+  }
+})
 
 test('Unified v3.1 Node SDK includes all QQ Official Bot API v2 (v1.55.0) ob_* actions and permissions', () => {
   assert.ok(API_ACTIONS.includes('ob_send_message'))
