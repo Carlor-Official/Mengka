@@ -29,6 +29,11 @@ test('ordinary friend replies use the public action and preserve protocol zero',
   await api.reply({ post_type: 'friend_message', platform: 'android', self_id: 123, protocol_id: 0, sender: { user_id: 456 } }, 'pong')
   assert.deepEqual(calls, [{ action: 'send_friend_msg', self_id: 123, protocol_id: 0, user_id: 456,
     message: [{ type: 'text', data: { text: 'pong' } }] }])
+  assert.throws(
+    () => api.reply({ post_type: 'group_temp_message', platform: 'android', self_id: 123, protocol_id: 0, group_id: 789, sender: { user_id: 456 } }, 'pong'),
+    err => err instanceof SDKError && err.code === 'API_REMOVED' && /群临时会话主动回复接口已停用/.test(err.message)
+  )
+  assert.equal(calls.length, 1)
 })
 
 test('C2C replyStream uses the first result ID, ordered full text and one sequence', async () => {

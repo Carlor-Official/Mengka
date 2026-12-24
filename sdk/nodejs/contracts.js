@@ -9,31 +9,66 @@ export const API_CONTRACTS = freeze({
         "type": "number",
         "typeLabel": "number",
         "required": true,
-        "description": "当前框架内的 QQ 号，5–10 位整数。"
+        "description": "当前框架内的 QQ 号（5–10 位整数）或官方机器人 AppID（5–16 位数字）。"
       },
       {
         "name": "protocol_id",
         "type": "number",
         "typeLabel": "number",
         "required": true,
-        "description": "账号实例的协议 ID；必须显式提供，0 是有效 ID。用 get_protocol_list 查询，不使用 client_type 替代。"
+        "description": "账号实例的协议 ID；必须显式提供，0 是有效 ID（官方机器人为 9=WebSocket、10=Webhook）。用 get_protocol_list 查询，不使用 client_type 替代。"
       },
       {
         "name": "password",
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "必填条件：按协议。Android 必填；Linux 可留空，留空时登录使用二维码。"
+        "description": "Android 必填；Linux 可留空（留空时登录使用二维码）；官方机器人无需填写。"
       },
       {
         "name": "nt",
         "type": "number",
         "typeLabel": "number",
         "required": false,
-        "description": "1=NT，0=WTLogin；新增默认1，更新省略保留。WTLogin仅支持Android。"
+        "description": "1=NT，0=WTLogin；新增默认 1，更新省略保留。WTLogin 仅支持 Android。"
+      },
+      {
+        "name": "app_id",
+        "type": "string",
+        "typeLabel": "string",
+        "required": false,
+        "description": "官方机器人（protocol_id 为 9 或 10）AppID 字符串；省略时使用 self_id。"
+      },
+      {
+        "name": "app_secret",
+        "type": "string",
+        "typeLabel": "string",
+        "required": false,
+        "description": "官方机器人（protocol_id 为 9 或 10）AppSecret，添加官方机器人时必填。"
+      },
+      {
+        "name": "nickname",
+        "type": "string",
+        "typeLabel": "string",
+        "required": false,
+        "description": "官方机器人显示名称；省略时默认“官方机器人 {AppID}”。"
+      },
+      {
+        "name": "intents",
+        "type": "number",
+        "typeLabel": "number",
+        "required": false,
+        "description": "官方机器人订阅事件 Intents 位掩码；省略或 0 时使用默认 Intents。"
+      },
+      {
+        "name": "enabled",
+        "type": "boolean",
+        "typeLabel": "boolean",
+        "required": false,
+        "description": "官方机器人创建后是否立即启用连接，默认 false。"
       }
     ],
-    "applicableProtocols": "Android / Linux QQ；账号操作仅作用于当前框架。"
+    "applicableProtocols": "官方机器人（QQbot，protocol_id=9 / 10）/ Android（9.3.95 / TIM 4.1.0）/ Linux QQ（3.2.32）；账号操作仅作用于当前框架。"
   },
   "approve_filtered_friend_apply": {
     "description": "同意过滤好友申请。",
@@ -242,7 +277,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "auth_qr": {
-    "description": "使用在线 Android Bot 确认一个已经扫描的 QQ 登录二维码。通常在 [`scan_qr`](/nt/api/scan_qr.html) 返回可确认状态后调用。",
+    "description": "使用在线 Android Bot 确认一个已经扫描的 QQ 登录二维码。通常在 [`scan_qr`](/api/scan_qr.html) 返回可确认状态后调用。",
     "params": [
       {
         "name": "self_id",
@@ -263,14 +298,14 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "`string`",
         "required": true,
-        "description": "待扫码业务二维码中的实际 k 值，不能为空。"
+        "description": "与 scan_qr 相同的实际 k 值，不能为空"
       },
       {
         "name": "need_a1",
         "type": "boolean",
         "typeLabel": "`boolean`",
         "required": true,
-        "description": "原样传入 scan_qr 返回的 need_a1，包括 false；示例仅展示格式。"
+        "description": "原样传入 scan_qr 返回的 need_a1，包括 false；示例仅展示格式"
       },
       {
         "name": "skip_phone_confirm",
@@ -357,25 +392,25 @@ export const API_CONTRACTS = freeze({
         "name": "verify_type",
         "type": "number",
         "typeLabel": "number",
-        "required": true,
-        "description": "3：用户向指定号码发送短信；4：接收短信。"
+        "required": false,
+        "description": "3：用户向指定号码发送短信；4：接收短信。NTLogin 必填，WTLogin / TIM 可省略。"
       },
       {
         "name": "sign",
         "type": "string",
         "typeLabel": "string",
-        "required": true,
-        "description": "当前安全验证流程返回的 sign。"
+        "required": false,
+        "description": "当前安全验证流程返回的 sign；NTLogin 必填，WTLogin / TIM 可省略。"
       },
       {
         "name": "code",
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "verify_type=4 时必填；3 时不需要，服务端检查是否收到用户发送的短信。"
+        "description": "verify_type=4（或 WTLogin 短信验证码校验）时必填；verify_type=3 时不需要，服务端检查是否收到用户发送的短信。"
       }
     ],
-    "applicableProtocols": "Android / Linux QQ（NTLogin）；仅用于当前登录流程要求的短信安全验证。"
+    "applicableProtocols": "Android（9.3.95 / TIM 4.1.0，NTLogin / WTLogin）/ Linux QQ（3.2.32，NTLogin）；仅用于当前登录流程要求的短信安全验证。"
   },
   "check_url_safely": {
     "description": "使用当前在线 Android QQ 登录态，请求 QQ 服务器判断网址安全等级。该接口会返回真实的服务端判定，不使用固定的“安全”占位值。",
@@ -398,8 +433,8 @@ export const API_CONTRACTS = freeze({
         "name": "url",
         "type": "string",
         "typeLabel": "`string`",
-        "required": false,
-        "description": "资源地址"
+        "required": true,
+        "description": "待检测的网址 URL"
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。"
@@ -445,176 +480,8 @@ export const API_CONTRACTS = freeze({
         "name": "feed",
         "type": "object",
         "typeLabel": "`object`",
-        "required": false,
+        "required": true,
         "description": "get_qzone_friend_feeds 返回的完整动态对象"
-      },
-      {
-        "name": "feed.app_id",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "应用标识"
-      },
-      {
-        "name": "feed.user_id",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "目标 QQ 号"
-      },
-      {
-        "name": "feed.nickname",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "昵称"
-      },
-      {
-        "name": "feed.create_time",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "创建时间"
-      },
-      {
-        "name": "feed.feed_id",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "动态标识"
-      },
-      {
-        "name": "feed.feeds_key",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "上游动态键"
-      },
-      {
-        "name": "feed.url",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "资源地址"
-      },
-      {
-        "name": "feed.text",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "文本内容"
-      },
-      {
-        "name": "feed.orig_uin",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "原动态发布者 QQ"
-      },
-      {
-        "name": "feed.orig_tid",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "原动态标识"
-      },
-      {
-        "name": "feed.interaction",
-        "type": "array",
-        "typeLabel": "`object[]`",
-        "required": false,
-        "description": "动态互动信息"
-      },
-      {
-        "name": "feed.forward",
-        "type": "object",
-        "typeLabel": "`object`",
-        "required": false,
-        "description": "原转发动态，结构与 feed 相同"
-      },
-      {
-        "name": "feed.forward.app_id",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "应用标识"
-      },
-      {
-        "name": "feed.forward.user_id",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "目标 QQ 号"
-      },
-      {
-        "name": "feed.forward.nickname",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "昵称"
-      },
-      {
-        "name": "feed.forward.create_time",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "创建时间"
-      },
-      {
-        "name": "feed.forward.feed_id",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "动态标识"
-      },
-      {
-        "name": "feed.forward.feeds_key",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "上游动态键"
-      },
-      {
-        "name": "feed.forward.url",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "资源地址"
-      },
-      {
-        "name": "feed.forward.text",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "文本内容"
-      },
-      {
-        "name": "feed.forward.orig_uin",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "原动态发布者 QQ"
-      },
-      {
-        "name": "feed.forward.orig_tid",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "原动态标识"
-      },
-      {
-        "name": "feed.forward.interaction",
-        "type": "array",
-        "typeLabel": "`object[]`",
-        "required": false,
-        "description": "动态互动信息"
-      },
-      {
-        "name": "feed.forward.forward",
-        "type": "object",
-        "typeLabel": "`object`",
-        "required": false,
-        "description": "原转发动态，结构与 feed 相同"
       },
       {
         "name": "content",
@@ -629,30 +496,9 @@ export const API_CONTRACTS = freeze({
         "typeLabel": "`object[]`",
         "required": false,
         "description": "图片来源数组，最多 9 项"
-      },
-      {
-        "name": "images[].url",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "资源地址"
-      },
-      {
-        "name": "images[].width",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "像素宽度"
-      },
-      {
-        "name": "images[].height",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "像素高度"
       }
     ],
-    "applicableProtocols": "Android（手机 / 平板）；依赖当前账号的 Android 设备材料，Linux QQ 支持情况待核验。"
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "confirm_identity_sms": {
     "description": "确认用户已发送身份验证短信，并继续当前登录。",
@@ -689,7 +535,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "Android / Linux QQ；仅适用于当前登录会话实际返回的对应验证步骤。"
   },
   "create_group": {
-    "description": "使用当前在线的安卓协议 Bot 创建普通 QQ 群。底层按 QQ 9.2.70 的创建群链路执行：先创建群聊，再按需邀请成员。",
+    "description": "使用当前在线的 QQ 协议 Bot 创建普通 QQ 群。底层按 QQ 9.3.95 的创建群链路执行：先创建群聊，再按需邀请成员。",
     "params": [
       {
         "name": "self_id",
@@ -782,7 +628,7 @@ export const API_CONTRACTS = freeze({
         "description": "目录名称"
       }
     ],
-    "applicableProtocols": "Android（手机 / 平板）；Linux QQ 支持情况待核验。"
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "del_group_album_media": {
     "description": "删除群相册中的图片或视频。",
@@ -833,17 +679,24 @@ export const API_CONTRACTS = freeze({
         "type": "number",
         "typeLabel": "number",
         "required": true,
-        "description": "当前框架内的 QQ 号，5–10 位整数。"
+        "description": "当前框架内的 QQ 号（5–10 位整数）或官方机器人 AppID（5–16 位数字）。"
       },
       {
         "name": "protocol_id",
         "type": "number",
         "typeLabel": "number",
         "required": true,
-        "description": "账号实例的协议 ID；必须显式提供，0 是有效 ID。用 get_protocol_list 查询，不使用 client_type 替代。"
+        "description": "账号实例的协议 ID；必须显式提供，0 是有效 ID（官方机器人为 9 或 10）。用 get_protocol_list 查询，不使用 client_type 替代。"
+      },
+      {
+        "name": "app_id",
+        "type": "string",
+        "typeLabel": "string",
+        "required": false,
+        "description": "官方机器人 AppID 字符串；省略时使用 self_id。"
       }
     ],
-    "applicableProtocols": "Android / Linux QQ；账号操作仅作用于当前框架。"
+    "applicableProtocols": "官方机器人（QQbot，protocol_id=9 / 10）/ Android（9.3.95 / TIM 4.1.0）/ Linux QQ（3.2.32）；账号操作仅作用于当前框架。"
   },
   "delete_filtered_friend_notification": {
     "description": "删除过滤好友通知。",
@@ -939,13 +792,13 @@ export const API_CONTRACTS = freeze({
       },
       {
         "name": "parent_folder_id",
-        "type": "number",
-        "typeLabel": "`integer`",
+        "type": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "父目录 ID"
       }
     ],
-    "applicableProtocols": "Android（手机 / 平板）；Linux QQ 支持情况待核验。"
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "delete_group_folder": {
     "description": "删除指定群文件夹。",
@@ -979,7 +832,7 @@ export const API_CONTRACTS = freeze({
         "description": "群文件目录 ID，根目录为 /"
       }
     ],
-    "applicableProtocols": "Android（手机 / 平板）；Linux QQ 支持情况待核验。"
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "delete_group_notice": {
     "description": "删除指定群公告。",
@@ -1040,7 +893,7 @@ export const API_CONTRACTS = freeze({
         "description": "动态标识；发布时为新动态 ID，删除时为目标 ID"
       }
     ],
-    "applicableProtocols": "Android / Linux QQ；需要当前账号具备有效的 SKey 与空间 PsKey。"
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ；需要当前账号具备有效的 SKey 与空间 PsKey。"
   },
   "do_group_album_comment": {
     "description": "评论群相册中的指定媒体。",
@@ -1091,7 +944,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "execute_level_tasks": {
-    "description": "按数组顺序执行等级任务。",
+    "description": "按数组顺序首次执行或补挂等级任务。",
     "params": [
       {
         "name": "self_id",
@@ -1112,7 +965,7 @@ export const API_CONTRACTS = freeze({
         "type": "array",
         "typeLabel": "`string[]`",
         "required": true,
-        "description": "要执行的任务名称数组，至少 1 项；可通过 level_task_management 查询当前支持项目"
+        "description": "要执行的任务名称数组，至少 1 项；可通过 level_task_management 查询当前支持项目（如 `去日签卡打一次卡`、`去看免费小说`、`去元宝提问1次` 等）"
       },
       {
         "name": "mode",
@@ -1168,6 +1021,83 @@ export const API_CONTRACTS = freeze({
         "typeLabel": "string",
         "required": true,
         "description": "start_upload、write、finish、start_download、read、status 或 cleanup。"
+      },
+      {
+        "name": "filename",
+        "type": "string",
+        "typeLabel": "string",
+        "required": false,
+        "description": "文件显示名（start_upload / start_download 可选）。"
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "typeLabel": "number",
+        "required": false,
+        "description": "文件总字节数（start_upload 必填，可为 0）。"
+      },
+      {
+        "name": "sha256",
+        "type": "string",
+        "typeLabel": "string",
+        "required": false,
+        "description": "原始完整文件的 64 位十六进制摘要（start_upload 必填，start_download 可选校验）。"
+      },
+      {
+        "name": "token",
+        "type": "string",
+        "typeLabel": "string",
+        "required": false,
+        "description": "当前服务的传输会话标识（write、finish、read、status、cleanup 必填）。"
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "typeLabel": "number",
+        "required": false,
+        "description": "字节偏移量（write、read 必填）。"
+      },
+      {
+        "name": "data",
+        "type": "string",
+        "typeLabel": "string",
+        "required": false,
+        "description": "分片内容的标准 Base64 字符串（write 必填）。"
+      },
+      {
+        "name": "length",
+        "type": "number",
+        "typeLabel": "number",
+        "required": false,
+        "description": "读取字节长度，默认 65536，范围 1–1048576（read 可选）。"
+      },
+      {
+        "name": "source",
+        "type": "string",
+        "typeLabel": "string",
+        "required": false,
+        "description": "公网 HTTP(S) 地址、允许读取的本地路径 / file:// 路径或当前服务的已完成 transfer:// 引用（start_download 必填）。"
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "typeLabel": "string",
+        "required": false,
+        "description": "下载处理类型：file（默认）、image 或 record（start_download 可选）。"
+      },
+      {
+        "name": "out_format",
+        "type": "string",
+        "typeLabel": "string",
+        "required": false,
+        "description": "仅 kind=record 时可传 mp3 或 wav（start_download 可选）。"
+      },
+      {
+        "name": "headers",
+        "type": "object",
+        "typeLabel": "object",
+        "required": false,
+        "description": "下载请求头对象（start_download 可选；禁止 Host、Connection 等受限头）。"
       }
     ],
     "applicableProtocols": "框架接口，不受 QQ 登录协议限制。"
@@ -1233,17 +1163,24 @@ export const API_CONTRACTS = freeze({
         "type": "number",
         "typeLabel": "number",
         "required": true,
-        "description": "当前框架内的 QQ 号，5–10 位整数。"
+        "description": "当前框架内的 QQ 号（5–10 位整数）或官方机器人 AppID（5–16 位数字）。"
       },
       {
         "name": "protocol_id",
         "type": "number",
         "typeLabel": "number",
         "required": true,
-        "description": "账号实例的协议 ID；必须显式提供，0 是有效 ID。用 get_protocol_list 查询，不使用 client_type 替代。"
+        "description": "账号实例的协议 ID；必须显式提供，0 是有效 ID（官方机器人为 9 或 10）。用 get_protocol_list 查询，不使用 client_type 替代。"
+      },
+      {
+        "name": "app_id",
+        "type": "string",
+        "typeLabel": "string",
+        "required": false,
+        "description": "官方机器人 AppID 字符串；省略时使用 self_id。"
       }
     ],
-    "applicableProtocols": "Android / Linux QQ；账号操作仅作用于当前框架。"
+    "applicableProtocols": "官方机器人（QQbot，protocol_id=9 / 10）/ Android（9.3.95 / TIM 4.1.0）/ Linux QQ（3.2.32）；账号操作仅作用于当前框架。"
   },
   "get_account_settings": {
     "description": "读取框架公开的账号行为设置。",
@@ -1292,25 +1229,32 @@ export const API_CONTRACTS = freeze({
         "type": "number",
         "typeLabel": "number",
         "required": true,
-        "description": "当前框架内的 QQ 号，5–10 位整数。"
+        "description": "当前框架内的 QQ 号（5–10 位整数）或官方机器人 AppID（5–16 位数字）。"
       },
       {
         "name": "protocol_id",
         "type": "number",
         "typeLabel": "number",
         "required": true,
-        "description": "账号实例的协议 ID；必须显式提供，0 是有效 ID。用 get_protocol_list 查询，不使用 client_type 替代。"
+        "description": "账号实例的协议 ID；必须显式提供，0 是有效 ID（官方机器人为 9 或 10）。用 get_protocol_list 查询，不使用 client_type 替代。"
+      },
+      {
+        "name": "app_id",
+        "type": "string",
+        "typeLabel": "string",
+        "required": false,
+        "description": "官方机器人 AppID 字符串；省略时使用 self_id。"
       }
     ],
-    "applicableProtocols": "Android / Linux QQ；账号操作仅作用于当前框架。"
+    "applicableProtocols": "官方机器人（QQbot，protocol_id=9 / 10）/ Android（9.3.95 / TIM 4.1.0）/ Linux QQ（3.2.32）；账号操作仅作用于当前框架。"
   },
   "get_bot_list": {
     "description": "获取当前框架内的全部账号实例，包括离线账号。",
     "params": [],
-    "applicableProtocols": "Android / Linux QQ；账号操作仅作用于当前框架。"
+    "applicableProtocols": "框架通用接口；统一返回当前框架内的官方机器人（QQbot，protocol_id=9 / 10）、Android（9.3.95 / TIM 4.1.0）与 Linux QQ（3.2.32）账号实例。"
   },
   "get_client_key": {
-    "description": "获取指定协议下当前 Bot 的 clientkey。支持 Android 9.1.70 和 Linux 3.2.32。",
+    "description": "获取指定协议下当前 Bot 的 clientkey。支持 Android QQ（`9.3.95` / `TIM 4.1.0`）与 Linux QQ（`3.2.32`）。",
     "params": [
       {
         "name": "self_id",
@@ -1327,7 +1271,7 @@ export const API_CONTRACTS = freeze({
         "description": "账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID"
       }
     ],
-    "applicableProtocols": "Android / Linux QQ。"
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "get_contact_ark": {
     "description": "获取好友或群的联系人分享卡片。",
@@ -1458,16 +1402,16 @@ export const API_CONTRACTS = freeze({
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "`integer`",
+        "typeLabel": "integer",
         "required": true,
-        "description": "当前框架内的账号 QQ 号"
+        "description": "当前框架内的在线账号 QQ 号。"
       },
       {
         "name": "protocol_id",
         "type": "number",
-        "typeLabel": "`integer`",
+        "typeLabel": "integer",
         "required": true,
-        "description": "账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID"
+        "description": "账号实例的协议 ID。通过 [get_protocol_list](/api/get_protocol_list.html) 查询，须显式传入，`0` 有效。"
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）及 Linux QQ。",
@@ -1542,7 +1486,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "Android / Linux QQ；查询当前账号实例已接收的消息缓存。"
   },
   "get_friend_list": {
-    "description": "获取 Bot 的完整好友列表。萌卡NT会自动完成分页。",
+    "description": "获取 Bot 的完整好友列表。Mengka 会自动完成分页。",
     "params": [
       {
         "name": "self_id",
@@ -1688,7 +1632,7 @@ export const API_CONTRACTS = freeze({
         "description": "明确选择账号协议，0 有效；使用 get_protocol_list 查询。"
       }
     ],
-    "applicableProtocols": "Android（手机 / 平板）；Linux QQ 支持情况待核验。"
+    "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。"
   },
   "get_friend_video_url": {
     "description": "获取好友视频地址。",
@@ -1718,7 +1662,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "get_friend_vip_info": {
-    "description": "查询好友当前的 QQ 会员类型和会员等级。",
+    "description": "查询好友当前的 QQ 会员类型和会员等级。请用 `vip_type` 区分非会员、会员、超级会员和大会员。",
     "params": [
       {
         "name": "self_id",
@@ -1732,17 +1676,17 @@ export const API_CONTRACTS = freeze({
         "type": "number",
         "typeLabel": "`integer`",
         "required": true,
-        "description": "账号协议 ID，从 get_protocol_list 获取，0 也是有效值"
+        "description": "账号协议 ID，从 [get_protocol_list](/api/get_protocol_list.html) 获取，0 也是有效值"
       },
       {
         "name": "user_id",
         "type": "number",
         "typeLabel": "`integer`",
         "required": true,
-        "description": "好友 QQ 号，不能与 self_id 相同"
+        "description": "好友 QQ 号，不能与 `self_id` 相同"
       }
     ],
-    "applicableProtocols": "Android / Linux QQ。",
+    "applicableProtocols": "Android / Linux QQ。账号须在线，目标 QQ 须在当前账号的好友列表中。",
     "usageConditions": "账号须在线，目标 QQ 须在当前账号的好友列表中。"
   },
   "get_friend_voice_url": {
@@ -1865,7 +1809,7 @@ export const API_CONTRACTS = freeze({
         "description": "目标群号"
       }
     ],
-    "applicableProtocols": "Android（手机 / 平板）；Linux QQ 支持情况待核验。"
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "get_group_files": {
     "description": "使用指定 Android 或 Linux QQ 在线会话获取群文件根目录。接口会自动处理 QQ 服务端分页，并分别返回文件与文件夹。",
@@ -1906,7 +1850,7 @@ export const API_CONTRACTS = freeze({
         "description": "文件数量 / 列表读取数量"
       }
     ],
-    "applicableProtocols": "Android（手机 / 平板）；Linux QQ 支持情况待核验。"
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "get_group_forward_msg": {
     "description": "获取群聊合并转发消息的完整内容。",
@@ -1981,10 +1925,10 @@ export const API_CONTRACTS = freeze({
         "description": "包含结束序号，默认 0。"
       }
     ],
-    "applicableProtocols": "Android（手机 / 平板）；Linux QQ 支持情况待核验。"
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "get_group_honor_info": {
-    "description": "获取指定群聊的实时荣誉榜单。接口使用萌卡 NT 当前账号的 Android 登录态访问 QQ 官方群荣誉服务。",
+    "description": "获取指定群聊的实时荣誉榜单。接口使用Mengka 当前账号的 Android 登录态访问 QQ 官方群荣誉服务。",
     "params": [
       {
         "name": "self_id",
@@ -2045,7 +1989,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "get_group_list": {
-    "description": "获取 Bot 的完整群聊列表。萌卡NT会自动完成分页。",
+    "description": "获取 Bot 的完整群聊列表。Mengka 会自动完成分页。",
     "params": [
       {
         "name": "self_id",
@@ -2137,7 +2081,7 @@ export const API_CONTRACTS = freeze({
         "description": "是否反向排序，默认 false"
       }
     ],
-    "applicableProtocols": "Android（手机 / 平板）；Linux QQ 支持情况待核验。"
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "get_group_notice": {
     "description": "获取指定群聊的公告列表。",
@@ -2249,7 +2193,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "get_group_signed_list": {
-    "description": "获取指定群聊当天的打卡成员列表。接口使用萌卡 NT 当前账号的 Android 登录态访问 QQ 官方群打卡 TRPC Web 服务。",
+    "description": "获取指定群聊当天的打卡成员列表。接口使用Mengka 当前账号的 Android 登录态访问 QQ 官方群打卡 TRPC Web 服务。",
     "params": [
       {
         "name": "self_id",
@@ -2572,7 +2516,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "Android / Linux QQ；查询当前账号实例已接收的消息缓存。"
   },
   "get_music_ark": {
-    "description": "生成 QQ 音乐或网易云音乐的 Ark 卡片。从 Node.js SDK 返回值取 `result.data`，从 Python SDK 返回值取 `result[\"data\"]`。将卡片本体原样放入 `ark` 消息段的 `data` 字段，再调用 `send_group_msg` 发到群聊或 `send_friend_msg` 发给好友。",
+    "description": "生成 QQ 音乐或网易云音乐的 Ark 卡片。生成成功后，调用 [send_group_msg](/api/send_group_msg.html) 发到群聊，或调用 [send_friend_msg](/api/send_friend_msg.html) 发给好友。",
     "params": [
       {
         "name": "self_id",
@@ -2586,14 +2530,14 @@ export const API_CONTRACTS = freeze({
         "type": "number",
         "typeLabel": "`integer`",
         "required": true,
-        "description": "账号协议 ID，从 get_protocol_list 获取，0 也是有效值"
+        "description": "账号协议 ID，从 [get_protocol_list](/api/get_protocol_list.html) 获取，0 也是有效值"
       },
       {
         "name": "type",
         "type": "string",
         "typeLabel": "`string`",
         "required": false,
-        "description": "音乐平台。网易云音乐建议传字符串 `\"163\"`，也可传 `\"netease\"`。QQ 音乐传 `\"qq\"`（默认）"
+        "description": "音乐平台。网易云音乐传 `\"163\"` 或 `\"netease\"`，QQ 音乐传 `\"qq\"`（默认）"
       },
       {
         "name": "title",
@@ -2614,29 +2558,29 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "`string`",
         "required": true,
-        "description": "点击卡片后打开的歌曲页面地址（HTTP/HTTPS）"
+        "description": "点击卡片后打开的歌曲页面地址"
       },
       {
         "name": "audio",
         "type": "string",
         "typeLabel": "`string`",
         "required": true,
-        "description": "可直接播放的音频地址（HTTP/HTTPS）"
+        "description": "可直接播放的音频地址"
       },
       {
         "name": "image",
         "type": "string",
         "typeLabel": "`string`",
         "required": true,
-        "description": "歌曲封面图片地址（HTTP/HTTPS）"
+        "description": "歌曲封面图片地址"
       }
     ],
     "applicableProtocols": "Android / Linux QQ。请使用当前框架内的在线账号。"
   },
   "get_protocol_list": {
-    "description": "获取当前版本的协议目录。",
+    "description": "获取当前框架支持的全部平台与协议目录（包含官方机器人、Android 与 Linux）。",
     "params": [],
-    "applicableProtocols": "框架接口，不受 QQ 登录协议限制。"
+    "applicableProtocols": "框架通用接口，不受具体在线账号限制。"
   },
   "get_ps_key": {
     "description": "获取指定域名的 PsKey。",
@@ -2680,7 +2624,7 @@ export const API_CONTRACTS = freeze({
         "type": "number",
         "typeLabel": "`integer`",
         "required": true,
-        "description": "账号协议 ID，必须显式传入，0 也是有效 ID"
+        "description": "从 [get_protocol_list](/api/get_protocol_list.html) 获取，0 也是有效 ID"
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。",
@@ -2701,10 +2645,10 @@ export const API_CONTRACTS = freeze({
         "type": "number",
         "typeLabel": "`integer`",
         "required": true,
-        "description": "账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID"
+        "description": "账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID，不是固定的平台枚举"
       }
     ],
-    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ；由 protocol_id 对应的账号协议自动选择请求。",
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。框架按 `protocol_id` 对应账号的协议选择请求，无需新增参数。",
     "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件。"
   },
   "get_qun_album_list": {
@@ -2757,9 +2701,30 @@ export const API_CONTRACTS = freeze({
         "typeLabel": "`integer`",
         "required": true,
         "description": "账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID"
+      },
+      {
+        "name": "attach_info",
+        "type": "string",
+        "typeLabel": "`string`",
+        "required": false,
+        "description": "分页游标，翻页时原样传入上一页响应值；首页省略"
+      },
+      {
+        "name": "refresh_id",
+        "type": "string",
+        "typeLabel": "`string`",
+        "required": false,
+        "description": "刷新会话标识，翻页时原样传入上一页响应值"
+      },
+      {
+        "name": "last_feed_union_id",
+        "type": "string",
+        "typeLabel": "`string`",
+        "required": false,
+        "description": "上一页最后一条动态的联合标识（标准 Base64 字符串）"
       }
     ],
-    "applicableProtocols": "Android（手机 / 平板）；依赖当前账号的 Android 设备材料，Linux QQ 支持情况待核验。"
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "get_received_profile_likes": {
     "description": "获取当前登录 QQ 的资料获赞记录。接口使用 QQ Android 的真实 `VisitorSvc.ReqGetVoterList` 请求，不读取网页缓存。",
@@ -2793,7 +2758,7 @@ export const API_CONTRACTS = freeze({
         "description": "下一页非负十进制字符串游标"
       }
     ],
-    "applicableProtocols": "Android（手机 / 平板）；Linux QQ 支持情况待核验。"
+    "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。"
   },
   "get_recent_contact": {
     "description": "根据框架当前进程已经接收或观察到的群聊、私聊事件生成近期会话，不读取手机 QQ 数据库，也不向 QQ 请求会话列表。",
@@ -2859,69 +2824,6 @@ export const API_CONTRACTS = freeze({
         "typeLabel": "`object`",
         "required": true,
         "description": "红包参数对象，详见下方结构"
-      },
-      {
-        "name": "red_packet.title",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "收到的红包标题，沿用消息事件中的值"
-      },
-      {
-        "name": "red_packet.listid",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "消息事件中的红包编号"
-      },
-      {
-        "name": "red_packet.authkey",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "消息事件中的红包认证键"
-      },
-      {
-        "name": "red_packet.channel",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "上游红包通道值"
-      },
-      {
-        "name": "red_packet.pay_flag",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "消息事件中的红包支付标识"
-      },
-      {
-        "name": "red_packet.hb_from",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "消息事件中的红包来源标识"
-      },
-      {
-        "name": "red_packet.msg_random",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "上游消息随机数"
-      },
-      {
-        "name": "red_packet.client_seq",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "客户端序列号"
-      },
-      {
-        "name": "red_packet.grab_uin_list",
-        "type": "array",
-        "typeLabel": "`integer[]`",
-        "required": false,
-        "description": "红包消息中的领取目标 QQ 列表"
       },
       {
         "name": "claim_token",
@@ -3027,10 +2929,10 @@ export const API_CONTRACTS = freeze({
         "description": "下一页非负十进制字符串游标"
       }
     ],
-    "applicableProtocols": "Android（手机 / 平板）；Linux QQ 支持情况待核验。"
+    "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。"
   },
   "get_skey": {
-    "description": "获取指定协议下当前 Bot 的 skey。支持 Android 9.1.70 和 Linux 3.2.32。",
+    "description": "获取指定协议下当前 Bot 的 skey。支持 Android QQ（`9.3.95` / `TIM 4.1.0`）与 Linux QQ（`3.2.32`）。",
     "params": [
       {
         "name": "self_id",
@@ -3047,7 +2949,7 @@ export const API_CONTRACTS = freeze({
         "description": "账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID"
       }
     ],
-    "applicableProtocols": "Android / Linux QQ；读取当前账号已获得的有效凭据，凭据未就绪时不可用。"
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ；读取当前账号已获得的有效凭据，凭据未就绪时不可用。"
   },
   "get_sms": {
     "description": "请求当前登录的安全验证短信步骤。",
@@ -3070,18 +2972,18 @@ export const API_CONTRACTS = freeze({
         "name": "verify_type",
         "type": "number",
         "typeLabel": "number",
-        "required": true,
-        "description": "3：用户向指定号码发送短信；4：接收短信。"
+        "required": false,
+        "description": "3：用户向指定号码发送短信；4：接收短信。NTLogin 必填，WTLogin / TIM 可省略。"
       },
       {
         "name": "sign",
         "type": "string",
         "typeLabel": "string",
-        "required": true,
-        "description": "当前安全验证流程返回的 sign。"
+        "required": false,
+        "description": "当前安全验证流程返回的 sign；NTLogin 必填，WTLogin / TIM 可省略。"
       }
     ],
-    "applicableProtocols": "Android / Linux QQ（NTLogin）；仅用于当前登录流程要求的短信安全验证。"
+    "applicableProtocols": "Android（9.3.95 / TIM 4.1.0，NTLogin / WTLogin）/ Linux QQ（3.2.32，NTLogin）；仅用于当前登录流程要求的短信安全验证。"
   },
   "get_social_lock_status": {
     "description": "查询社交功能限制。",
@@ -3206,17 +3108,24 @@ export const API_CONTRACTS = freeze({
         "type": "number",
         "typeLabel": "number",
         "required": true,
-        "description": "当前框架内的 QQ 号，5–10 位整数。"
+        "description": "当前框架内的 QQ 号（5–10 位整数）或官方机器人 AppID（5–16 位数字）。"
       },
       {
         "name": "protocol_id",
         "type": "number",
         "typeLabel": "number",
         "required": true,
-        "description": "账号实例的协议 ID；必须显式提供，0 是有效 ID。用 get_protocol_list 查询，不使用 client_type 替代。"
+        "description": "账号实例的协议 ID；必须显式提供，0 是有效 ID（官方机器人为 9 或 10）。用 get_protocol_list 查询，不使用 client_type 替代。"
+      },
+      {
+        "name": "app_id",
+        "type": "string",
+        "typeLabel": "string",
+        "required": false,
+        "description": "官方机器人 AppID 字符串；省略时使用 self_id。"
       }
     ],
-    "applicableProtocols": "Android / Linux QQ；账号操作仅作用于当前框架。"
+    "applicableProtocols": "官方机器人（QQbot，protocol_id=9 / 10）/ Android（9.3.95 / TIM 4.1.0）/ Linux QQ（3.2.32）；账号操作仅作用于当前框架。"
   },
   "grab_group_voice_red_packet": {
     "description": "使用语音验证结果领取指定群语音红包。",
@@ -3257,69 +3166,6 @@ export const API_CONTRACTS = freeze({
         "description": "红包参数对象，详见下方结构"
       },
       {
-        "name": "red_packet.title",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "收到的红包标题，沿用消息事件中的值"
-      },
-      {
-        "name": "red_packet.listid",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "消息事件中的红包编号"
-      },
-      {
-        "name": "red_packet.authkey",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "消息事件中的红包认证键"
-      },
-      {
-        "name": "red_packet.channel",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "上游红包通道值"
-      },
-      {
-        "name": "red_packet.pay_flag",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "消息事件中的红包支付标识"
-      },
-      {
-        "name": "red_packet.hb_from",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "消息事件中的红包来源标识"
-      },
-      {
-        "name": "red_packet.msg_random",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "上游消息随机数"
-      },
-      {
-        "name": "red_packet.client_seq",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "客户端序列号"
-      },
-      {
-        "name": "red_packet.grab_uin_list",
-        "type": "array",
-        "typeLabel": "`integer[]`",
-        "required": false,
-        "description": "红包消息中的领取目标 QQ 列表"
-      },
-      {
         "name": "claim_token",
         "type": "string",
         "typeLabel": "`string`",
@@ -3328,8 +3174,8 @@ export const API_CONTRACTS = freeze({
       },
       {
         "name": "voice_rate_id",
-        "type": "object",
-        "typeLabel": "`object`",
+        "type": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "语音红包验证结果标识"
       }
@@ -3374,69 +3220,6 @@ export const API_CONTRACTS = freeze({
         "typeLabel": "`object`",
         "required": true,
         "description": "红包参数对象，详见下方结构"
-      },
-      {
-        "name": "red_packet.title",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "收到的红包标题，沿用消息事件中的值"
-      },
-      {
-        "name": "red_packet.listid",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "消息事件中的红包编号"
-      },
-      {
-        "name": "red_packet.authkey",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "消息事件中的红包认证键"
-      },
-      {
-        "name": "red_packet.channel",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "上游红包通道值"
-      },
-      {
-        "name": "red_packet.pay_flag",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "消息事件中的红包支付标识"
-      },
-      {
-        "name": "red_packet.hb_from",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "消息事件中的红包来源标识"
-      },
-      {
-        "name": "red_packet.msg_random",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "上游消息随机数"
-      },
-      {
-        "name": "red_packet.client_seq",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "客户端序列号"
-      },
-      {
-        "name": "red_packet.grab_uin_list",
-        "type": "array",
-        "typeLabel": "`integer[]`",
-        "required": false,
-        "description": "红包消息中的领取目标 QQ 列表"
       },
       {
         "name": "claim_token",
@@ -3572,7 +3355,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；Linux QQ 支持情况待核验。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "kick_group_member": {
@@ -3707,14 +3490,14 @@ export const API_CONTRACTS = freeze({
         "type": "number",
         "typeLabel": "number",
         "required": false,
-        "description": "涉及电脑在线任务时，可指定同 QQ已有的 Linux 实例协议 ID；省略时自动匹配。没有匹配实例时，在执行任务时自动创建 Linux 账号并尝试免扫登录；保存配置不会创建账号。存在多个匹配实例时需明确指定。"
+        "description": "涉及电脑在线任务时，可指定同 QQ 已存在的 Linux QQ 实例协议 ID；省略时自动选择。"
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；电脑在线任务可关联同 QQ 的 Linux 实例。",
     "usageConditions": "Free 和 Plus 每次调用时都要核验所选 QQ 的最新等级。Free 至少需要 64 级，Plus 至少需要 32 级，Pro 不设 QQ 等级门槛。仍需满足当前授权及接口本身的业务条件，获取最新等级失败时不继续操作。"
   },
   "like_qzone_feed": {
-    "description": "点赞好友动态。",
+    "description": "点赞好友动态，默认自动携带账号当前已佩戴的空间个性赞装扮（与手机端手动点赞动画一致）。",
     "params": [
       {
         "name": "self_id",
@@ -3734,183 +3517,15 @@ export const API_CONTRACTS = freeze({
         "name": "feed",
         "type": "object",
         "typeLabel": "`object`",
-        "required": false,
+        "required": true,
         "description": "get_qzone_friend_feeds 返回的完整动态对象"
-      },
-      {
-        "name": "feed.app_id",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "应用标识"
-      },
-      {
-        "name": "feed.user_id",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "目标 QQ 号"
-      },
-      {
-        "name": "feed.nickname",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "昵称"
-      },
-      {
-        "name": "feed.create_time",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "创建时间"
-      },
-      {
-        "name": "feed.feed_id",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "动态标识"
-      },
-      {
-        "name": "feed.feeds_key",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "上游动态键"
-      },
-      {
-        "name": "feed.url",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "资源地址"
-      },
-      {
-        "name": "feed.text",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "文本内容"
-      },
-      {
-        "name": "feed.orig_uin",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "原动态发布者 QQ"
-      },
-      {
-        "name": "feed.orig_tid",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "原动态标识"
-      },
-      {
-        "name": "feed.interaction",
-        "type": "array",
-        "typeLabel": "`object[]`",
-        "required": false,
-        "description": "动态互动信息"
-      },
-      {
-        "name": "feed.forward",
-        "type": "object",
-        "typeLabel": "`object`",
-        "required": false,
-        "description": "原转发动态，结构与 feed 相同"
-      },
-      {
-        "name": "feed.forward.app_id",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "应用标识"
-      },
-      {
-        "name": "feed.forward.user_id",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "目标 QQ 号"
-      },
-      {
-        "name": "feed.forward.nickname",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "昵称"
-      },
-      {
-        "name": "feed.forward.create_time",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "创建时间"
-      },
-      {
-        "name": "feed.forward.feed_id",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "动态标识"
-      },
-      {
-        "name": "feed.forward.feeds_key",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "上游动态键"
-      },
-      {
-        "name": "feed.forward.url",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "资源地址"
-      },
-      {
-        "name": "feed.forward.text",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "文本内容"
-      },
-      {
-        "name": "feed.forward.orig_uin",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "原动态发布者 QQ"
-      },
-      {
-        "name": "feed.forward.orig_tid",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "原动态标识"
-      },
-      {
-        "name": "feed.forward.interaction",
-        "type": "array",
-        "typeLabel": "`object[]`",
-        "required": false,
-        "description": "动态互动信息"
-      },
-      {
-        "name": "feed.forward.forward",
-        "type": "object",
-        "typeLabel": "`object`",
-        "required": false,
-        "description": "原转发动态，结构与 feed 相同"
       },
       {
         "name": "item_id",
         "type": "number",
         "typeLabel": "`integer`",
         "required": false,
-        "description": "可选：本次点赞使用的空间个性赞装扮 ID（正整数）；不传时自动携带账号当前已佩戴的个性赞，传 -1 强制使用默认普通赞"
+        "description": "本次点赞使用的空间个性赞装扮 ID（正整数，如 `201807`）；省略时自动检测并携带该账号当前已佩戴且具备有效权益的个性赞（包含手机端或 `set_qzone_custom_praise` 已设置的装扮，若会员过期则自动回退为普通赞），显式传入无权限的装扮 ID 时返回明确错误，传 `-1` 则强制本次发送默认普通赞"
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
@@ -3957,17 +3572,24 @@ export const API_CONTRACTS = freeze({
         "type": "number",
         "typeLabel": "number",
         "required": true,
-        "description": "当前框架内的 QQ 号，5–10 位整数。"
+        "description": "当前框架内的 QQ 号（5–10 位整数）或官方机器人 AppID（5–16 位数字）。"
       },
       {
         "name": "protocol_id",
         "type": "number",
         "typeLabel": "number",
         "required": true,
-        "description": "账号实例的协议 ID；必须显式提供，0 是有效 ID。用 get_protocol_list 查询，不使用 client_type 替代。"
+        "description": "账号实例的协议 ID；必须显式提供，0 是有效 ID（官方机器人为 9 或 10）。用 get_protocol_list 查询，不使用 client_type 替代。"
+      },
+      {
+        "name": "app_id",
+        "type": "string",
+        "typeLabel": "string",
+        "required": false,
+        "description": "官方机器人 AppID 字符串；省略时使用 self_id。"
       }
     ],
-    "applicableProtocols": "Android / Linux QQ；Linux 未设置密码时可使用扫码登录。",
+    "applicableProtocols": "官方机器人（QQbot，protocol_id=9 / 10）/ Android（9.3.95 / TIM 4.1.0）/ Linux QQ（3.2.32）；Linux 未设置密码时可使用扫码登录，官方机器人调用后启动连接。",
     "usageConditions": "Linux 账号未保存密码时，本接口会转为获取自身登录二维码：Free 不可调用此扫码分支；Plus / Pro 不设 QQ 等级前置条件。仍须通过 VM 实时权益检查。使用已保存密码的常规登录及框架管理员账号页正常登录保持原有规则。账号归属、插件权限、平台授权与腾讯安全验证仍须满足。"
   },
   "login_captcha": {
@@ -4119,7 +3741,7 @@ export const API_CONTRACTS = freeze({
         "description": "移动后的父目录 ID"
       }
     ],
-    "applicableProtocols": "Android（手机 / 平板）；Linux QQ 支持情况待核验。"
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "ntlogin_check_sms": {
     "description": "NT 提交短信验证码。",
@@ -4348,17 +3970,24 @@ export const API_CONTRACTS = freeze({
         "type": "number",
         "typeLabel": "number",
         "required": true,
-        "description": "当前框架内的 QQ 号，5–10 位整数。"
+        "description": "当前框架内的 QQ 号（5–10 位整数）或官方机器人 AppID（5–16 位数字）。"
       },
       {
         "name": "protocol_id",
         "type": "number",
         "typeLabel": "number",
         "required": true,
-        "description": "账号实例的协议 ID；必须显式提供，0 是有效 ID。用 get_protocol_list 查询，不使用 client_type 替代。"
+        "description": "账号实例的协议 ID；必须显式提供，0 是有效 ID（官方机器人为 9 或 10）。用 get_protocol_list 查询，不使用 client_type 替代。"
+      },
+      {
+        "name": "app_id",
+        "type": "string",
+        "typeLabel": "string",
+        "required": false,
+        "description": "官方机器人 AppID 字符串；省略时使用 self_id。"
       }
     ],
-    "applicableProtocols": "Android / Linux QQ；账号操作仅作用于当前框架。"
+    "applicableProtocols": "官方机器人（QQbot，protocol_id=9 / 10）/ Android（9.3.95 / TIM 4.1.0）/ Linux QQ（3.2.32）；账号操作仅作用于当前框架。"
   },
   "open_account_security_access": {
     "description": "调用当前待验证登录的安全验证步骤。",
@@ -4449,8 +4078,15 @@ export const API_CONTRACTS = freeze({
         "name": "content",
         "type": "string",
         "typeLabel": "`string`",
-        "required": true,
-        "description": "正文内容"
+        "required": false,
+        "description": "正文内容；当 segments 与 images 均为空时必填"
+      },
+      {
+        "name": "segments",
+        "type": "array",
+        "typeLabel": "`object[]`",
+        "required": false,
+        "description": "富文本片段数组（支持文本、@好友与表情；图片说说暂不支持 segments，请使用 content）"
       },
       {
         "name": "visibility",
@@ -4481,7 +4117,7 @@ export const API_CONTRACTS = freeze({
         "description": "图片来源数组，最多 9 项"
       }
     ],
-    "applicableProtocols": "普通图片动态适用于 Android / Linux QQ，需有效的 SKey 与空间 PsKey；图片自动删除和 AI 标记仅支持 Android。纯文本动态依赖 Android 设备材料，Linux QQ 待核验。"
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ；需有效的 SKey 与空间 PsKey，图片自动删除与 AI 生成标记仅支持 Android。"
   },
   "qmate_accept_invite": {
     "description": "接受搭子邀请。",
@@ -5078,7 +4714,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -5089,7 +4725,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_buy_food": {
@@ -5125,7 +4761,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_check_user_in_gray": {
@@ -5150,7 +4786,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -5161,7 +4797,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_claim_daily_food": {
@@ -5197,7 +4833,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_delete_interaction_record": {
@@ -5233,7 +4869,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_do_after_story_info": {
@@ -5258,7 +4894,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -5269,7 +4905,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_do_care": {
@@ -5305,7 +4941,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_encourage_pet": {
@@ -5377,7 +5013,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_equip_career": {
@@ -5413,7 +5049,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_equip_medal": {
@@ -5449,7 +5085,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_feeding": {
@@ -5474,7 +5110,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -5485,7 +5121,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_activity_options": {
@@ -5521,7 +5157,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_activity_overview": {
@@ -5557,7 +5193,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_bath_catalog": {
@@ -5593,7 +5229,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_bath_inventory": {
@@ -5629,7 +5265,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_c2c_pet_info": {
@@ -5654,7 +5290,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -5665,7 +5301,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_candidate_pets": {
@@ -5690,7 +5326,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -5701,7 +5337,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_care_config": {
@@ -5737,7 +5373,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_care_supply_info": {
@@ -5773,7 +5409,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_career_tree": {
@@ -5809,7 +5445,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_clothing": {
@@ -5834,7 +5470,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -5845,7 +5481,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_clothing_red_dot": {
@@ -5870,7 +5506,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -5881,7 +5517,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_coin_bag_detail": {
@@ -5917,7 +5553,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_display_value": {
@@ -5942,7 +5578,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -5953,7 +5589,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_event_rule": {
@@ -5978,7 +5614,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -5989,7 +5625,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_feed_red_dot": {
@@ -6014,7 +5650,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -6025,7 +5661,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_feed_times_info": {
@@ -6050,7 +5686,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -6061,7 +5697,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_food_shop": {
@@ -6097,7 +5733,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_home_resource": {
@@ -6122,7 +5758,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -6133,7 +5769,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_incr_resource": {
@@ -6158,7 +5794,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -6169,7 +5805,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_interaction_history": {
@@ -6205,7 +5841,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_interaction_messages": {
@@ -6241,7 +5877,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_medal_detail": {
@@ -6277,7 +5913,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_medal_gallery": {
@@ -6313,7 +5949,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_my_suits": {
@@ -6338,7 +5974,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -6349,7 +5985,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_numeric_metrics": {
@@ -6385,7 +6021,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_other_pet_status_info": {
@@ -6410,7 +6046,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -6421,7 +6057,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_other_user_pet": {
@@ -6446,7 +6082,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -6457,7 +6093,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_page_rules": {
@@ -6482,7 +6118,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -6493,7 +6129,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_pet_story_status": {
@@ -6518,7 +6154,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -6529,7 +6165,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_pk_power": {
@@ -6565,7 +6201,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_profile": {
@@ -6590,7 +6226,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -6601,7 +6237,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_reaction": {
@@ -6637,7 +6273,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_relation_list": {
@@ -6673,7 +6309,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_resource": {
@@ -6698,7 +6334,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -6709,7 +6345,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_resource_detail": {
@@ -6734,7 +6370,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -6745,7 +6381,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_sequence": {
@@ -6770,7 +6406,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -6781,7 +6417,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_story_info": {
@@ -6817,7 +6453,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_story_process": {
@@ -6853,7 +6489,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_upgrade_config": {
@@ -6878,7 +6514,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -6889,7 +6525,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_get_user_pet": {
@@ -6914,7 +6550,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -6925,7 +6561,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_heart_beat": {
@@ -6950,7 +6586,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -6961,7 +6597,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_like": {
@@ -6986,7 +6622,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -6997,7 +6633,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_operation": {
@@ -7101,7 +6737,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_poke_friend_pet": {
@@ -7137,7 +6773,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_push_feed_msg": {
@@ -7162,7 +6798,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -7173,7 +6809,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_query_like_count": {
@@ -7198,7 +6834,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -7209,7 +6845,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_remove_one_suit": {
@@ -7234,7 +6870,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -7245,7 +6881,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_report_action": {
@@ -7270,7 +6906,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -7281,7 +6917,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_report_clothing_red_dot": {
@@ -7306,7 +6942,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -7317,7 +6953,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_report_event": {
@@ -7342,7 +6978,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -7353,7 +6989,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_report_feed_red_dot": {
@@ -7378,7 +7014,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -7389,7 +7025,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_report_guide": {
@@ -7425,7 +7061,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_save_avatar": {
@@ -7450,7 +7086,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -7461,7 +7097,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_save_one_suit": {
@@ -7486,7 +7122,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -7497,7 +7133,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_set_c2c_pet_info": {
@@ -7522,7 +7158,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -7533,7 +7169,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_set_c2c_pet_switch": {
@@ -7558,7 +7194,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -7569,7 +7205,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_set_care_config": {
@@ -7605,7 +7241,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_set_device_info": {
@@ -7630,7 +7266,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -7641,7 +7277,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_snatch_coin_bag": {
@@ -7677,7 +7313,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_start_story": {
@@ -7713,7 +7349,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_unequip_medal": {
@@ -7749,7 +7385,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_update_profile": {
@@ -7774,7 +7410,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso"
+        "description": "默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso`"
       },
       {
         "name": "request",
@@ -7785,7 +7421,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "qqpet_use_bath_item": {
@@ -7821,7 +7457,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "query_login_qr": {
@@ -8228,7 +7864,7 @@ export const API_CONTRACTS = freeze({
         "description": "新的文件名"
       }
     ],
-    "applicableProtocols": "Android（手机 / 平板）；Linux QQ 支持情况待核验。"
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "retry_account_identity_verify": {
     "description": "在当前验证会话内重试登录。",
@@ -8320,7 +7956,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "`string`",
         "required": true,
-        "description": "待扫码业务二维码中的实际 k 值，不能为空。"
+        "description": "待扫码业务二维码中的实际 k 值，不能为空"
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
@@ -8532,7 +8168,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android / Linux QQ。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "send_group_join_request": {
@@ -8568,7 +8204,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；Linux QQ 暂不支持。",
-    "usageConditions": "该 API 已移除，暂不支持调用；权益满足也不会恢复。",
+    "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件；已移除接口保持禁用。",
     "removed": true
   },
   "send_group_msg": {
@@ -8683,41 +8319,6 @@ export const API_CONTRACTS = freeze({
         "typeLabel": "`object`",
         "required": true,
         "description": "红包参数对象，详见下方结构"
-      },
-      {
-        "name": "red_packet.type",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "操作类型，见使用说明"
-      },
-      {
-        "name": "red_packet.total_amount",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "红包总金额，单位分"
-      },
-      {
-        "name": "red_packet.total_num",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "红包总份数"
-      },
-      {
-        "name": "red_packet.wishing",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "祝福语"
-      },
-      {
-        "name": "red_packet.target_user_ids",
-        "type": "array",
-        "typeLabel": "`integer[]`",
-        "required": false,
-        "description": "专属红包接收 QQ 列表"
       },
       {
         "name": "payment_password",
@@ -9431,7 +9032,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "set_group_portrait": {
-    "description": "设置指定群聊的头像。萌卡NT会按 QQ Android 的 Highway `command_id=3000` 上传链路，先获取当前账号的 Highway 会话，再将公开群号转换为 QQ 内部群 UIN 后提交图片。",
+    "description": "设置指定群聊的头像。Mengka 会按 QQ Android 的 Highway `command_id=3000` 上传链路，先获取当前账号的 Highway 会话，再将公开群号转换为 QQ 内部群 UIN 后提交图片。",
     "params": [
       {
         "name": "self_id",
@@ -9650,7 +9251,7 @@ export const API_CONTRACTS = freeze({
         "type": "string",
         "typeLabel": "`string`",
         "required": true,
-        "description": "表情回应 ID"
+        "description": "表情回应 ID，不能为空"
       },
       {
         "name": "set",
@@ -9819,11 +9420,11 @@ export const API_CONTRACTS = freeze({
         "name": "randstr",
         "type": "string",
         "typeLabel": "string",
-        "required": true,
-        "description": "同一次验证返回的 randstr。"
+        "required": false,
+        "description": "同一次验证返回的 randstr；NTLogin 必填，WTLogin / TIM 可省略。"
       }
     ],
-    "applicableProtocols": "Android / Linux QQ（NTLogin）；仅用于当前账号尚未完成的登录验证。"
+    "applicableProtocols": "Android（9.3.95 / TIM 4.1.0，NTLogin / WTLogin）/ Linux QQ（3.2.32，NTLogin）；仅用于当前账号尚未完成的登录验证。"
   },
   "translate_en2zh": {
     "description": "使用 QQ Android 的批量翻译服务，将英文文本翻译为中文。",
@@ -9846,8 +9447,8 @@ export const API_CONTRACTS = freeze({
         "name": "words",
         "type": "array",
         "typeLabel": "`string[]`",
-        "required": false,
-        "description": "待翻译文本数组或翻译结果"
+        "required": true,
+        "description": "待翻译英文文本数组（至少 1 项）"
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。"
@@ -9873,176 +9474,8 @@ export const API_CONTRACTS = freeze({
         "name": "feed",
         "type": "object",
         "typeLabel": "`object`",
-        "required": false,
+        "required": true,
         "description": "get_qzone_friend_feeds 返回的完整动态对象"
-      },
-      {
-        "name": "feed.app_id",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "应用标识"
-      },
-      {
-        "name": "feed.user_id",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "目标 QQ 号"
-      },
-      {
-        "name": "feed.nickname",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "昵称"
-      },
-      {
-        "name": "feed.create_time",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "创建时间"
-      },
-      {
-        "name": "feed.feed_id",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "动态标识"
-      },
-      {
-        "name": "feed.feeds_key",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "上游动态键"
-      },
-      {
-        "name": "feed.url",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "资源地址"
-      },
-      {
-        "name": "feed.text",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "文本内容"
-      },
-      {
-        "name": "feed.orig_uin",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "原动态发布者 QQ"
-      },
-      {
-        "name": "feed.orig_tid",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "原动态标识"
-      },
-      {
-        "name": "feed.interaction",
-        "type": "array",
-        "typeLabel": "`object[]`",
-        "required": false,
-        "description": "动态互动信息"
-      },
-      {
-        "name": "feed.forward",
-        "type": "object",
-        "typeLabel": "`object`",
-        "required": false,
-        "description": "原转发动态，结构与 feed 相同"
-      },
-      {
-        "name": "feed.forward.app_id",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "应用标识"
-      },
-      {
-        "name": "feed.forward.user_id",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "目标 QQ 号"
-      },
-      {
-        "name": "feed.forward.nickname",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "昵称"
-      },
-      {
-        "name": "feed.forward.create_time",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "创建时间"
-      },
-      {
-        "name": "feed.forward.feed_id",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "动态标识"
-      },
-      {
-        "name": "feed.forward.feeds_key",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "上游动态键"
-      },
-      {
-        "name": "feed.forward.url",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "资源地址"
-      },
-      {
-        "name": "feed.forward.text",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "文本内容"
-      },
-      {
-        "name": "feed.forward.orig_uin",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "原动态发布者 QQ"
-      },
-      {
-        "name": "feed.forward.orig_tid",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "原动态标识"
-      },
-      {
-        "name": "feed.forward.interaction",
-        "type": "array",
-        "typeLabel": "`object[]`",
-        "required": false,
-        "description": "动态互动信息"
-      },
-      {
-        "name": "feed.forward.forward",
-        "type": "object",
-        "typeLabel": "`object`",
-        "required": false,
-        "description": "原转发动态，结构与 feed 相同"
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
@@ -10055,38 +9488,66 @@ export const API_CONTRACTS = freeze({
         "type": "number",
         "typeLabel": "number",
         "required": true,
-        "description": "当前框架内的 QQ 号，5–10 位整数。"
+        "description": "当前框架内的 QQ 号（5–10 位整数）或官方机器人 AppID（5–16 位数字）。"
       },
       {
         "name": "protocol_id",
         "type": "number",
         "typeLabel": "number",
         "required": true,
-        "description": "账号实例的协议 ID；必须显式提供，0 是有效 ID。用 get_protocol_list 查询，不使用 client_type 替代。"
+        "description": "当前账号实例的协议 ID；必须显式提供，0 是有效 ID（官方机器人为 9 或 10）。用 get_protocol_list 查询，不使用 client_type 替代。"
       },
       {
         "name": "new_protocol_id",
         "type": "number",
         "typeLabel": "number",
-        "required": true,
-        "description": "更新后的协议 ID；不变时也需显式传原 ID。"
+        "required": false,
+        "description": "更新后的协议 ID；Android / Linux 账号需显式传目标或原 ID，官方机器人仅修改密钥 / 昵称 / Intents 时可省略，也可在 9 与 10 之间切换。"
       },
       {
         "name": "password",
         "type": "string",
         "typeLabel": "string",
         "required": false,
-        "description": "必填条件：按协议。Android 必填；Linux 可留空，留空时登录使用二维码。"
+        "description": "Android 必填；Linux 可留空（留空时登录使用二维码）；官方机器人无需填写。"
       },
       {
         "name": "nt",
         "type": "number",
         "typeLabel": "number",
         "required": false,
-        "description": "1=NT，0=WTLogin；新增默认1，更新省略保留。WTLogin仅支持Android。"
+        "description": "1=NT，0=WTLogin；新增默认 1，更新省略保留。WTLogin 仅支持 Android。"
+      },
+      {
+        "name": "app_id",
+        "type": "string",
+        "typeLabel": "string",
+        "required": false,
+        "description": "官方机器人（protocol_id 为 9 或 10）AppID 字符串；省略时使用 self_id。"
+      },
+      {
+        "name": "app_secret",
+        "type": "string",
+        "typeLabel": "string",
+        "required": false,
+        "description": "官方机器人新的 AppSecret；已存在凭证且无需更换密钥时可省略。"
+      },
+      {
+        "name": "nickname",
+        "type": "string",
+        "typeLabel": "string",
+        "required": false,
+        "description": "官方机器人显示名称；省略时保留原名称。"
+      },
+      {
+        "name": "intents",
+        "type": "number",
+        "typeLabel": "number",
+        "required": false,
+        "description": "官方机器人订阅事件 Intents 位掩码；省略或 0 时保留原 Intents。"
       }
     ],
-    "applicableProtocols": "Android / Linux QQ；账号操作仅作用于当前框架。"
+    "applicableProtocols": "官方机器人（QQbot，protocol_id=9 / 10）/ Android（9.3.95 / TIM 4.1.0）/ Linux QQ（3.2.32）；账号操作仅作用于当前框架。"
   },
   "upload_friend_forward_msg": {
     "description": "创建文本合并转发消息并发送给指定好友，使用当前账号的原生发送链路。",
@@ -10125,41 +9586,6 @@ export const API_CONTRACTS = freeze({
         "typeLabel": "`object[]`",
         "required": true,
         "description": "转发节点数组，详见下方结构"
-      },
-      {
-        "name": "messages[].source_message_id",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "当前账号消息缓存中的引用编号，与 message 二选一"
-      },
-      {
-        "name": "messages[].user_id",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "目标 QQ 号"
-      },
-      {
-        "name": "messages[].nickname",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "昵称"
-      },
-      {
-        "name": "messages[].message",
-        "type": "array",
-        "typeLabel": "`object[]`",
-        "required": false,
-        "description": "消息段数组，结构见消息段参考"
-      },
-      {
-        "name": "messages[].time",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "业务时间戳"
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
@@ -10388,41 +9814,6 @@ export const API_CONTRACTS = freeze({
         "typeLabel": "`object[]`",
         "required": true,
         "description": "转发节点数组，详见下方结构"
-      },
-      {
-        "name": "messages[].source_message_id",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "当前账号消息缓存中的引用编号，与 message 二选一"
-      },
-      {
-        "name": "messages[].user_id",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "目标 QQ 号"
-      },
-      {
-        "name": "messages[].nickname",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "昵称"
-      },
-      {
-        "name": "messages[].message",
-        "type": "array",
-        "typeLabel": "`object[]`",
-        "required": false,
-        "description": "消息段数组，结构见消息段参考"
-      },
-      {
-        "name": "messages[].time",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "业务时间戳"
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
@@ -10650,69 +10041,6 @@ export const API_CONTRACTS = freeze({
         "typeLabel": "`object`",
         "required": true,
         "description": "红包参数对象，详见下方结构"
-      },
-      {
-        "name": "red_packet.title",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "收到的红包标题，沿用消息事件中的值"
-      },
-      {
-        "name": "red_packet.listid",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "消息事件中的红包编号"
-      },
-      {
-        "name": "red_packet.authkey",
-        "type": "string",
-        "typeLabel": "`string`",
-        "required": false,
-        "description": "消息事件中的红包认证键"
-      },
-      {
-        "name": "red_packet.channel",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "上游红包通道值"
-      },
-      {
-        "name": "red_packet.pay_flag",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "消息事件中的红包支付标识"
-      },
-      {
-        "name": "red_packet.hb_from",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "消息事件中的红包来源标识"
-      },
-      {
-        "name": "red_packet.msg_random",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "上游消息随机数"
-      },
-      {
-        "name": "red_packet.client_seq",
-        "type": "number",
-        "typeLabel": "`integer`",
-        "required": false,
-        "description": "客户端序列号"
-      },
-      {
-        "name": "red_packet.grab_uin_list",
-        "type": "array",
-        "typeLabel": "`integer[]`",
-        "required": false,
-        "description": "红包消息中的领取目标 QQ 列表"
       },
       {
         "name": "sender_id",
@@ -10951,40 +10279,40 @@ export const API_CONTRACTS = freeze({
     "transport": "ipc"
   },
   "ob_send_message": {
-    "description": "通过 QQ 官方机器人 API v2 发送群聊、单聊、子频道或频道私信消息（支持文本、Markdown、Ark、Embed、富媒体、图文卡片）。",
+    "description": "发送官方机器人消息。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "protocol_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": false,
         "description": "可选，9=WebSocket，10=Webhook。"
       },
       {
         "name": "scope",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "消息场景：group / c2c / channel / direct。"
       },
       {
         "name": "target",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "目标 group_openid / user_openid / channel_id / guild_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": true,
         "description": "官方消息体 JSON（如 content、msg_type、msg_id、msg_seq、markdown、keyboard、media、card 等）。"
       }
@@ -10992,74 +10320,74 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_send_stream_message": {
-    "description": "向单聊用户流式分段推送消息（POST /v2/users/{user_openid}/stream_messages）。",
+    "description": "QQbot 的单聊流式消息对应 `POST /v2/users/{target}/stream_messages`。在框架中调用 `ob_send_stream_message`，每次提交一个分片。使用 SDK v3.3.4 的 [Python 助手](/development/python-sdk.html#流式回复与单聊建议) 或 [Node.js 助手](/development/nodejs-sdk.html#流式回复与单聊建议) 可让 SDK 自动管理分片。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "scope",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "固定为 c2c。"
       },
       {
         "name": "target",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "目标 user_openid。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": true,
-        "description": "单聊流式分片。使用 input_mode、input_state、index、content_type、content_raw、msg_id 和 msg_seq，首片省略 stream_msg_id，续片和结束片填入首片返回的 id。"
+        "description": "官方流式分片参数（content_raw、index、input_state、msg_id、msg_seq、stream_msg_id 等）。"
       }
     ],
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_delete_message": {
-    "description": "撤回官方机器人发出的群聊、单聊、子频道或频道私信消息。",
+    "description": "撤回官方机器人消息。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID。"
       },
       {
         "name": "scope",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "group / c2c / channel / direct。"
       },
       {
         "name": "target",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "目标 OpenID 或频道 ID。"
       },
       {
         "name": "message_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "要撤回的消息 ID。"
       },
       {
         "name": "hidetip",
         "type": "boolean",
-        "typeLabel": "boolean",
+        "typeLabel": "`boolean`",
         "required": false,
         "description": "仅频道/私信生效：是否隐藏撤回小灰条。"
       }
@@ -11067,33 +10395,33 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_upload_media": {
-    "description": "向单聊或群聊上传图片/视频/语音/文件并获取 file_info（POST /v2/{groups|users}/{target}/files）。",
+    "description": "上传官方机器人富媒体。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID。"
       },
       {
         "name": "scope",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "group 或 c2c。"
       },
       {
         "name": "target",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "目标 group_openid 或 user_openid。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": true,
         "description": "含 file_type(1图2视频3语音4文件)、url 或 file_data、srv_send_msg。"
       }
@@ -11101,26 +10429,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_ack_interaction": {
-    "description": "回执按钮互动事件 INTERACTION_CREATE（PUT /interactions/{interaction_id}）。",
+    "description": "回执互动事件。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID。"
       },
       {
         "name": "interaction_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "互动事件 ID。"
       },
       {
         "name": "code",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "回调状态码（0 成功，1 失败，2 频繁，3 重复，4 无权限，5 仅管理员）。"
       }
@@ -11128,12 +10456,12 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_me": {
-    "description": "获取当前官方机器人基本信息（GET /users/@me）。",
+    "description": "获取官方机器人资料。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID。"
       }
@@ -11141,19 +10469,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_channels": {
-    "description": "获取指定频道服务器下的子频道列表（GET /guilds/{guild_id}/channels）。",
+    "description": "获取子频道列表。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID。"
       },
       {
         "name": "target",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "频道服务器 guild_id。"
       }
@@ -11161,40 +10489,40 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_add_guild_member_role": {
-    "description": "调用 QQ 官方 API v2：PUT /guilds/{guild_id}/members/{user_id}/roles/{role_id}。",
+    "description": "为成员添加身份组。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "guild_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 guild_id。"
       },
       {
         "name": "user_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 user_id。"
       },
       {
         "name": "role_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 role_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -11202,47 +10530,47 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_add_message_reaction": {
-    "description": "调用 QQ 官方 API v2：PUT /channels/{channel_id}/messages/{message_id}/reactions/{emoji_type}/{emoji_id}。",
+    "description": "发表子频道消息表情表态。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "message_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 message_id。"
       },
       {
         "name": "emoji_type",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 emoji_type。"
       },
       {
         "name": "emoji_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 emoji_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -11250,33 +10578,33 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_add_pin": {
-    "description": "调用 QQ 官方 API v2：PUT /channels/{channel_id}/pins/{message_id}。",
+    "description": "添加子频道精华消息。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "message_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 message_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -11284,40 +10612,40 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_approve_group_join_request": {
-    "description": "同意或拒绝指定成员入群申请（POST /v2/groups/{group_openid}/approval_join_request/{member_openid}）。",
+    "description": "审批官方入群申请。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "scope",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "群聊场景，固定 group。"
       },
       {
         "name": "target",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 target。"
       },
       {
         "name": "member_openid",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 member_openid。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -11325,19 +10653,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_complete_media_image": {
-    "description": "确认素材图片上传完成并获取 qqbot-media:// 引用（POST /v2/media-images/complete）。",
+    "description": "完成 Markdown 图片素材上传。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -11345,26 +10673,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_control_audio": {
-    "description": "调用 QQ 官方 API v2：POST /channels/{channel_id}/audio。",
+    "description": "控制语音频道音频播放。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -11372,26 +10700,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_create_api_permission_demand": {
-    "description": "调用 QQ 官方 API v2：POST /guilds/{guild_id}/api_permission/demand。",
+    "description": "发起频道接口权限授权。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "guild_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 guild_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -11399,26 +10727,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_create_channel": {
-    "description": "调用 QQ 官方 API v2：POST /guilds/{guild_id}/channels。",
+    "description": "创建子频道。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "guild_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 guild_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -11426,26 +10754,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_create_channel_announce": {
-    "description": "调用 QQ 官方 API v2：POST /channels/{channel_id}/announces。",
+    "description": "创建子频道公告。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -11453,19 +10781,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_create_direct_message": {
-    "description": "调用 QQ 官方 API v2：POST /users/@me/dms。",
+    "description": "创建频道私信会话。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -11473,26 +10801,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_create_guild_announce": {
-    "description": "调用 QQ 官方 API v2：POST /guilds/{guild_id}/announces。",
+    "description": "创建频道全局公告。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "guild_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 guild_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -11500,26 +10828,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_create_guild_role": {
-    "description": "调用 QQ 官方 API v2：POST /guilds/{guild_id}/roles。",
+    "description": "创建频道身份组。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "guild_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 guild_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -11532,14 +10860,14 @@ export const API_CONTRACTS = freeze({
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -11547,19 +10875,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_create_panel": {
-    "description": "创建指令面板（POST /v2/panels）。",
+    "description": "创建指令面板。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -11567,26 +10895,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_create_schedule": {
-    "description": "调用 QQ 官方 API v2：POST /channels/{channel_id}/schedules。",
+    "description": "创建频道日程。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -11594,26 +10922,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_create_thread": {
-    "description": "调用 QQ 官方 API v2：PUT /channels/{channel_id}/threads。",
+    "description": "发表论坛帖子。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -11621,19 +10949,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_delete_channel": {
-    "description": "调用 QQ 官方 API v2：DELETE /channels/{channel_id}。",
+    "description": "删除子频道。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       }
@@ -11641,26 +10969,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_delete_channel_announce": {
-    "description": "调用 QQ 官方 API v2：DELETE /channels/{channel_id}/announces/{message_id}。",
+    "description": "删除子频道公告。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "message_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 message_id。"
       }
@@ -11668,26 +10996,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_delete_guild_announce": {
-    "description": "调用 QQ 官方 API v2：DELETE /guilds/{guild_id}/announces/{message_id}。",
+    "description": "删除频道全局公告。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "guild_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 guild_id。"
       },
       {
         "name": "message_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 message_id。"
       }
@@ -11695,26 +11023,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_delete_guild_member": {
-    "description": "调用 QQ 官方 API v2：DELETE /guilds/{guild_id}/members/{user_id}。",
+    "description": "移出频道成员。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "guild_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 guild_id。"
       },
       {
         "name": "user_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 user_id。"
       }
@@ -11722,33 +11050,33 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_delete_guild_member_role": {
-    "description": "调用 QQ 官方 API v2：DELETE /guilds/{guild_id}/members/{user_id}/roles/{role_id}。",
+    "description": "移除成员的身份组。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "guild_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 guild_id。"
       },
       {
         "name": "user_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 user_id。"
       },
       {
         "name": "role_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 role_id。"
       }
@@ -11756,26 +11084,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_delete_guild_role": {
-    "description": "调用 QQ 官方 API v2：DELETE /guilds/{guild_id}/roles/{role_id}。",
+    "description": "删除频道身份组。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "guild_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 guild_id。"
       },
       {
         "name": "role_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 role_id。"
       }
@@ -11783,19 +11111,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_delete_join_approval_strategy": {
-    "description": "删除指定入群自动审批策略。",
+    "description": "删除入群自动审批策略。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "strategy_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 strategy_id。"
       }
@@ -11803,19 +11131,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_delete_media_image": {
-    "description": "删除指定图片素材（DELETE /v2/media-images/{image_id}/delete）。",
+    "description": "删除图片素材。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "image_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 image_id。"
       }
@@ -11823,40 +11151,40 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_delete_message_reaction": {
-    "description": "调用 QQ 官方 API v2：DELETE /channels/{channel_id}/messages/{message_id}/reactions/{emoji_type}/{emoji_id}。",
+    "description": "删除子频道消息表情表态。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "message_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 message_id。"
       },
       {
         "name": "emoji_type",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 emoji_type。"
       },
       {
         "name": "emoji_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 emoji_id。"
       }
@@ -11864,19 +11192,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_delete_panel": {
-    "description": "删除指定指令面板（DELETE /v2/panels/{panel_id}）。",
+    "description": "删除指令面板。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "panel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 panel_id。"
       }
@@ -11884,26 +11212,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_delete_pin": {
-    "description": "调用 QQ 官方 API v2：DELETE /channels/{channel_id}/pins/{message_id}。",
+    "description": "删除子频道精华消息。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "message_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 message_id。"
       }
@@ -11911,26 +11239,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_delete_schedule": {
-    "description": "调用 QQ 官方 API v2：DELETE /channels/{channel_id}/schedules/{schedule_id}。",
+    "description": "删除频道日程。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "schedule_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 schedule_id。"
       }
@@ -11938,26 +11266,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_delete_thread": {
-    "description": "调用 QQ 官方 API v2：DELETE /channels/{channel_id}/threads/{thread_id}。",
+    "description": "删除论坛帖子。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "thread_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 thread_id。"
       }
@@ -11965,26 +11293,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_execute_join_approval_strategy": {
-    "description": "立即执行入群自动审批策略。",
+    "description": "执行入群自动审批策略。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "strategy_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 strategy_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -11992,33 +11320,33 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_finish_media_upload": {
-    "description": "提交群聊或单聊富媒体分片完成请求（POST /v2/{audience}/{target}/upload_part_finish）。",
+    "description": "完成分片媒体上传。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "scope",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "媒体场景：group 或 c2c。"
       },
       {
         "name": "target",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 target。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -12026,19 +11354,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_generate_url_link": {
-    "description": "生成 QQ 官方机器人分享链接（POST /v2/generate_url_link）。",
+    "description": "生成官方机器人分享链接。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -12046,19 +11374,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_channel": {
-    "description": "调用 QQ 官方 API v2：GET /channels/{channel_id}。",
+    "description": "获取子频道详情。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       }
@@ -12066,26 +11394,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_channel_message": {
-    "description": "调用 QQ 官方 API v2：GET /channels/{channel_id}/messages/{message_id}。",
+    "description": "获取子频道指定消息。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "message_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 message_id。"
       }
@@ -12093,19 +11421,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_channel_online_nums": {
-    "description": "调用 QQ 官方 API v2：GET /channels/{channel_id}/online_nums。",
+    "description": "获取子频道在线成员数。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       }
@@ -12113,26 +11441,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_channel_permissions": {
-    "description": "调用 QQ 官方 API v2：GET /channels/{channel_id}/members/{user_id}/permissions。",
+    "description": "获取成员子频道权限。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "user_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 user_id。"
       }
@@ -12140,26 +11468,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_channel_role_permissions": {
-    "description": "调用 QQ 官方 API v2：GET /channels/{channel_id}/roles/{role_id}/permissions。",
+    "description": "获取身份组子频道权限。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "role_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 role_id。"
       }
@@ -12167,19 +11495,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_channel_voice_members": {
-    "description": "调用 QQ 官方 API v2：GET /channels/{channel_id}/voice/members。",
+    "description": "获取语音子频道成员列表。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       }
@@ -12187,12 +11515,12 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_gateway": {
-    "description": "调用 QQ 官方 API v2：GET /gateway。",
+    "description": "获取通用 WebSocket 接入点。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       }
@@ -12200,12 +11528,12 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_gateway_bot": {
-    "description": "调用 QQ 官方 API v2：GET /gateway/bot。",
+    "description": "获取带分片建议的接入点。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       }
@@ -12213,40 +11541,40 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_group_announces": {
-    "description": "查询指定群的群公告与入群须知列表，支持游标分页（GET /v2/groups/{group_openid}/announces，2026-12-11 新增）。",
+    "description": "查询官方群公告列表。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "scope",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "群聊场景，固定 group。"
       },
       {
         "name": "target",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 target。"
       },
       {
         "name": "cursor",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "查询参数 cursor。"
       },
       {
         "name": "limit",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": false,
         "description": "查询参数 limit。"
       }
@@ -12254,26 +11582,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_group_bot_state": {
-    "description": "获取机器人在群内的角色与 admin_permissions 管理员权限（GET /v2/groups/{group_openid}/bot_state）。",
+    "description": "查询群内机器人状态。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "scope",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "群聊场景，固定 group。"
       },
       {
         "name": "target",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 target。"
       }
@@ -12281,26 +11609,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_group_info": {
-    "description": "获取群名称、人数、union_group_openid 及群主 owner_openid（GET /v2/groups/{group_openid}/info）。",
+    "description": "查询官方群资料。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "scope",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "群聊场景，固定 group。"
       },
       {
         "name": "target",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 target。"
       }
@@ -12308,40 +11636,40 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_group_join_requests": {
-    "description": "拉取待审批的入群申请列表（GET /v2/groups/{group_openid}/join_request_list）。",
+    "description": "获取官方入群申请列表。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "scope",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "群聊场景，固定 group。"
       },
       {
         "name": "target",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 target。"
       },
       {
         "name": "cursor",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "查询参数 cursor。"
       },
       {
         "name": "limit",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": false,
         "description": "查询参数 limit。"
       }
@@ -12349,33 +11677,33 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_group_member": {
-    "description": "查询单个群成员信息（GET /v2/groups/{group_openid}/members/{member_openid}）。",
+    "description": "查询官方群成员资料。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "scope",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "群聊场景，固定 group。"
       },
       {
         "name": "target",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 target。"
       },
       {
         "name": "member_openid",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 member_openid。"
       }
@@ -12383,40 +11711,40 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_group_member_blacklist": {
-    "description": "游标分页查询群黑名单（GET /v2/groups/{group_openid}/member_blacklist）。",
+    "description": "获取群成员黑名单。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "scope",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "群聊场景，固定 group。"
       },
       {
         "name": "target",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 target。"
       },
       {
         "name": "cursor",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "查询参数 cursor。"
       },
       {
         "name": "limit",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": false,
         "description": "查询参数 limit。"
       }
@@ -12424,33 +11752,33 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_group_members": {
-    "description": "游标分页拉取群成员列表（GET /v2/groups/{group_openid}/members）。",
+    "description": "获取官方群成员列表。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "scope",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "群聊场景，固定 group。"
       },
       {
         "name": "target",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 target。"
       },
       {
         "name": "cursor",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "查询参数 cursor。"
       }
@@ -12458,26 +11786,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_group_mute": {
-    "description": "查询群内禁言配置（GET /v2/groups/{group_openid}/restrict_chat_setting）。",
+    "description": "查询官方群禁言设置。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "scope",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "群聊场景，固定 group。"
       },
       {
         "name": "target",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 target。"
       }
@@ -12485,19 +11813,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_guild": {
-    "description": "调用 QQ 官方 API v2：GET /guilds/{guild_id}。",
+    "description": "获取频道详情。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "guild_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 guild_id。"
       }
@@ -12505,19 +11833,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_guild_api_permissions": {
-    "description": "调用 QQ 官方 API v2：GET /guilds/{guild_id}/api_permission。",
+    "description": "获取频道接口权限列表。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "guild_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 guild_id。"
       }
@@ -12525,26 +11853,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_guild_member": {
-    "description": "调用 QQ 官方 API v2：GET /guilds/{guild_id}/members/{user_id}。",
+    "description": "获取频道指定成员信息。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "guild_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 guild_id。"
       },
       {
         "name": "user_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 user_id。"
       }
@@ -12552,33 +11880,33 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_guild_members": {
-    "description": "调用 QQ 官方 API v2：GET /guilds/{guild_id}/members。",
+    "description": "获取频道成员列表。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "guild_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 guild_id。"
       },
       {
         "name": "after",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "查询参数 after。"
       },
       {
         "name": "limit",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": false,
         "description": "查询参数 limit。"
       }
@@ -12586,19 +11914,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_guild_message_setting": {
-    "description": "调用 QQ 官方 API v2：GET /guilds/{guild_id}/message/setting。",
+    "description": "获取频道消息频率设置。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "guild_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 guild_id。"
       }
@@ -12606,40 +11934,40 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_guild_role_members": {
-    "description": "调用 QQ 官方 API v2：GET /guilds/{guild_id}/roles/{role_id}/members。",
+    "description": "获取身份组成员列表。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "guild_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 guild_id。"
       },
       {
         "name": "role_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 role_id。"
       },
       {
         "name": "start_index",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "查询参数 start_index。"
       },
       {
         "name": "limit",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": false,
         "description": "查询参数 limit。"
       }
@@ -12647,19 +11975,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_guild_roles": {
-    "description": "调用 QQ 官方 API v2：GET /guilds/{guild_id}/roles。",
+    "description": "获取频道身份组列表。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "guild_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 guild_id。"
       }
@@ -12667,33 +11995,33 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_guilds": {
-    "description": "查询机器人已加入的频道服务器列表（GET /users/@me/guilds）。",
+    "description": "获取机器人加入的频道列表。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "before",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "查询参数 before。"
       },
       {
         "name": "after",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "查询参数 after。"
       },
       {
         "name": "limit",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": false,
         "description": "查询参数 limit。"
       }
@@ -12701,26 +12029,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_join_approval_strategies": {
-    "description": "查询入群自动审批策略列表。",
+    "description": "获取入群自动审批策略列表。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "cursor",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "查询参数 cursor。"
       },
       {
         "name": "limit",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": false,
         "description": "查询参数 limit。"
       }
@@ -12728,19 +12056,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_media_images": {
-    "description": "查询有效素材图片列表（GET /v2/media-images）。",
+    "description": "获取图片素材列表。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "cursor",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "查询参数 cursor。"
       }
@@ -12748,12 +12076,12 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_menu": {
-    "description": "查询机器人全局自定义菜单（GET /v2/menu）。",
+    "description": "获取官方机器人菜单配置。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       }
@@ -12761,54 +12089,54 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_message_reaction_users": {
-    "description": "调用 QQ 官方 API v2：GET /channels/{channel_id}/messages/{message_id}/reactions/{emoji_type}/{emoji_id}。",
+    "description": "获取表情表态用户列表。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "message_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 message_id。"
       },
       {
         "name": "emoji_type",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 emoji_type。"
       },
       {
         "name": "emoji_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 emoji_id。"
       },
       {
         "name": "cookie",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "查询参数 cookie。"
       },
       {
         "name": "limit",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": false,
         "description": "查询参数 limit。"
       }
@@ -12816,19 +12144,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_panel": {
-    "description": "查询指定指令面板详情（GET /v2/panels/{panel_id}）。",
+    "description": "获取指令面板详情。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "panel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 panel_id。"
       }
@@ -12836,33 +12164,33 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_panels": {
-    "description": "查询指令面板列表（GET /v2/panels）。",
+    "description": "获取指令面板列表。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "scope",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "查询参数 scope。"
       },
       {
         "name": "cursor",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "查询参数 cursor。"
       },
       {
         "name": "limit",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": false,
         "description": "查询参数 limit。"
       }
@@ -12870,19 +12198,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_pins": {
-    "description": "调用 QQ 官方 API v2：GET /channels/{channel_id}/pins。",
+    "description": "获取子频道精华消息列表。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       }
@@ -12890,26 +12218,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_schedule": {
-    "description": "调用 QQ 官方 API v2：GET /channels/{channel_id}/schedules/{schedule_id}。",
+    "description": "获取频道日程详情。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "schedule_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 schedule_id。"
       }
@@ -12917,26 +12245,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_schedules": {
-    "description": "调用 QQ 官方 API v2：GET /channels/{channel_id}/schedules。",
+    "description": "获取频道日程列表。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "since",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": false,
         "description": "查询参数 since。"
       }
@@ -12944,26 +12272,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_thread": {
-    "description": "调用 QQ 官方 API v2：GET /channels/{channel_id}/threads/{thread_id}。",
+    "description": "获取论坛帖子详情。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "thread_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 thread_id。"
       }
@@ -12971,19 +12299,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_threads": {
-    "description": "调用 QQ 官方 API v2：GET /channels/{channel_id}/threads。",
+    "description": "获取论坛帖子列表。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       }
@@ -12991,19 +12319,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_user_info": {
-    "description": "获取单聊用户 union_openid、昵称、头像及主动消息授权状态（GET /v2/users/{user_openid}/info）。",
+    "description": "查询官方机器人用户资料。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "user_openid",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 user_openid。"
       }
@@ -13011,26 +12339,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_join_mic": {
-    "description": "调用 QQ 官方 API v2：PUT /channels/{channel_id}/mic。",
+    "description": "机器人上麦。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -13038,19 +12366,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_leave_mic": {
-    "description": "调用 QQ 官方 API v2：DELETE /channels/{channel_id}/mic。",
+    "description": "机器人下麦。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       }
@@ -13058,26 +12386,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_mute_guild": {
-    "description": "调用 QQ 官方 API v2：PATCH /guilds/{guild_id}/mute。",
+    "description": "设置频道全员禁言。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "guild_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 guild_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -13085,33 +12413,33 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_mute_guild_member": {
-    "description": "调用 QQ 官方 API v2：PATCH /guilds/{guild_id}/members/{user_id}/mute。",
+    "description": "禁言频道指定成员。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "guild_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 guild_id。"
       },
       {
         "name": "user_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 user_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -13119,19 +12447,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_prepare_media_image": {
-    "description": "申请素材图片预签名上传地址（POST /v2/media-images/prepare）。",
+    "description": "准备上传 Markdown 图片素材。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -13139,33 +12467,33 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_prepare_media_upload": {
-    "description": "申请群聊或单聊富媒体分片上传任务（POST /v2/{audience}/{target}/upload_prepare）。",
+    "description": "初始化分片媒体上传。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "scope",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "媒体场景：group 或 c2c。"
       },
       {
         "name": "target",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 target。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -13173,33 +12501,33 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_remove_group_members": {
-    "description": "批量移除指定群成员（POST /v2/groups/{group_openid}/batch_remove_members）。",
+    "description": "批量移除官方群成员。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "scope",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "群聊场景，固定 group。"
       },
       {
         "name": "target",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 target。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -13207,33 +12535,33 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_set_channel_permissions": {
-    "description": "调用 QQ 官方 API v2：PUT /channels/{channel_id}/members/{user_id}/permissions。",
+    "description": "修改成员子频道权限。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "user_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 user_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -13241,33 +12569,33 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_set_channel_role_permissions": {
-    "description": "调用 QQ 官方 API v2：PUT /channels/{channel_id}/roles/{role_id}/permissions。",
+    "description": "修改身份组子频道权限。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "role_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 role_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -13275,33 +12603,33 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_set_group_mute": {
-    "description": "设置群全员或指定成员禁言（POST /v2/groups/{group_openid}/restrict_chat_setting）。",
+    "description": "设置官方群禁言状态。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "scope",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "群聊场景，固定 group。"
       },
       {
         "name": "target",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 target。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -13309,19 +12637,19 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_set_menu": {
-    "description": "修改机器人全局自定义菜单（PUT /v2/menu）。",
+    "description": "设置官方机器人菜单配置。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -13329,26 +12657,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_set_panel_target": {
-    "description": "修改指令面板关联对象（PUT /v2/panels/{panel_id}/target）。",
+    "description": "配置指令面板生效范围。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "panel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 panel_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -13356,26 +12684,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_update_channel": {
-    "description": "调用 QQ 官方 API v2：PATCH /channels/{channel_id}。",
+    "description": "修改子频道。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -13383,33 +12711,33 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_update_channel_message": {
-    "description": "调用 QQ 官方 API v2：PATCH /channels/{channel_id}/messages/{message_id}。",
+    "description": "修改子频道消息。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "message_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 message_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -13417,33 +12745,33 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_update_group_member_blacklist": {
-    "description": "添加或移出群黑名单成员（POST /v2/groups/{group_openid}/member_blacklist）。",
+    "description": "更新群成员黑名单。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "scope",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": false,
         "description": "群聊场景，固定 group。"
       },
       {
         "name": "target",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 target。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -13451,33 +12779,33 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_update_guild_role": {
-    "description": "调用 QQ 官方 API v2：PATCH /guilds/{guild_id}/roles/{role_id}。",
+    "description": "修改频道身份组。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "guild_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 guild_id。"
       },
       {
         "name": "role_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 role_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -13485,26 +12813,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_update_join_approval_strategy": {
-    "description": "修改指定入群自动审批策略。",
+    "description": "更新入群自动审批策略。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "strategy_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 strategy_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -13512,26 +12840,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_update_join_approval_whitelist": {
-    "description": "维护入群自动审批策略白名单用户。",
+    "description": "更新入群审批策略白名单。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "strategy_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 strategy_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -13539,26 +12867,26 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_update_panel": {
-    "description": "修改指定指令面板（PUT /v2/panels/{panel_id}）。",
+    "description": "更新指令面板。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "panel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 panel_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }
@@ -13566,33 +12894,33 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_update_schedule": {
-    "description": "调用 QQ 官方 API v2：PATCH /channels/{channel_id}/schedules/{schedule_id}。",
+    "description": "修改频道日程。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
-        "typeLabel": "number",
+        "typeLabel": "`number`",
         "required": true,
         "description": "官方机器人 AppID（数字）。"
       },
       {
         "name": "channel_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 channel_id。"
       },
       {
         "name": "schedule_id",
         "type": "string",
-        "typeLabel": "string",
+        "typeLabel": "`string`",
         "required": true,
         "description": "路径参数 schedule_id。"
       },
       {
         "name": "payload",
         "type": "object",
-        "typeLabel": "object",
+        "typeLabel": "`object`",
         "required": false,
         "description": "官方接口 JSON 请求体对象。"
       }

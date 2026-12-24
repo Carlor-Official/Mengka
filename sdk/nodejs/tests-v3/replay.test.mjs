@@ -14,6 +14,9 @@ const sample = { scope: 'group', text: '签到', expected: '签到成功', proto
 test('rejects incompatible protocols and does not simulate removed actions as success', async () => {
   await assert.rejects(replay(register, { ...sample, scope: 'temp' }), /Unsupported/)
   await assert.rejects(replay(register, { ...sample, protocol_id: 0, scope: 'channel' }), /Unsupported/)
+  for (const disabledProtocol of [3, 4]) {
+    await assert.rejects(replay(register, { ...sample, protocol_id: disabledProtocol }), /Unsupported/)
+  }
   const r = await replay((router,api) => router.command('签到', () => api.call('get_node_list', {})), sample)
   assert.equal(r.passed, false)
   assert.ok(r.error)

@@ -1,14 +1,24 @@
 // Generated public request contracts. Conditional requirements are enforced by the framework.
 export interface ActionParams {
   add_account: {
-    /** 当前框架内的 QQ 号，5–10 位整数。 */
+    /** 当前框架内的 QQ 号（5–10 位整数）或官方机器人 AppID（5–16 位数字）。 */
     "self_id": number;
-    /** 账号实例的协议 ID；必须显式提供，0 是有效 ID。用 get_protocol_list 查询，不使用 client_type 替代。 */
+    /** 账号实例的协议 ID；必须显式提供，0 是有效 ID（官方机器人为 9=WebSocket、10=Webhook）。用 get_protocol_list 查询，不使用 client_type 替代。 */
     "protocol_id": number;
-    /** 必填条件：按协议。Android 必填；Linux 可留空，留空时登录使用二维码。 */
+    /** Android 必填；Linux 可留空（留空时登录使用二维码）；官方机器人无需填写。 */
     "password"?: string;
-    /** 1=NT，0=WTLogin；新增默认1，更新省略保留。WTLogin仅支持Android。 */
+    /** 1=NT，0=WTLogin；新增默认 1，更新省略保留。WTLogin 仅支持 Android。 */
     "nt"?: number;
+    /** 官方机器人（protocol_id 为 9 或 10）AppID 字符串；省略时使用 self_id。 */
+    "app_id"?: string;
+    /** 官方机器人（protocol_id 为 9 或 10）AppSecret，添加官方机器人时必填。 */
+    "app_secret"?: string;
+    /** 官方机器人显示名称；省略时默认“官方机器人 {AppID}”。 */
+    "nickname"?: string;
+    /** 官方机器人订阅事件 Intents 位掩码；省略或 0 时使用默认 Intents。 */
+    "intents"?: number;
+    /** 官方机器人创建后是否立即启用连接，默认 false。 */
+    "enabled"?: boolean;
   };
   approve_filtered_friend_apply: {
     /** 当前框架内的 QQ 号，5–10 位整数。 */
@@ -75,9 +85,9 @@ export interface ActionParams {
     "self_id": number;
     /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID */
     "protocol_id": number;
-    /** 待扫码业务二维码中的实际 k 值，不能为空。 */
+    /** 与 scan_qr 相同的实际 k 值，不能为空 */
     "k": string;
-    /** 原样传入 scan_qr 返回的 need_a1，包括 false；示例仅展示格式。 */
+    /** 原样传入 scan_qr 返回的 need_a1，包括 false；示例仅展示格式 */
     "need_a1": boolean;
     /** 是否跳过手机确认请求，默认值见扫码响应 */
     "skip_phone_confirm"?: boolean;
@@ -103,11 +113,11 @@ export interface ActionParams {
     "self_id": number;
     /** 账号实例的协议 ID；必须显式提供，0 是有效 ID。用 get_protocol_list 查询，不使用 client_type 替代。 */
     "protocol_id": number;
-    /** 3：用户向指定号码发送短信；4：接收短信。 */
-    "verify_type": number;
-    /** 当前安全验证流程返回的 sign。 */
-    "sign": string;
-    /** verify_type=4 时必填；3 时不需要，服务端检查是否收到用户发送的短信。 */
+    /** 3：用户向指定号码发送短信；4：接收短信。NTLogin 必填，WTLogin / TIM 可省略。 */
+    "verify_type"?: number;
+    /** 当前安全验证流程返回的 sign；NTLogin 必填，WTLogin / TIM 可省略。 */
+    "sign"?: string;
+    /** verify_type=4（或 WTLogin 短信验证码校验）时必填；verify_type=3 时不需要，服务端检查是否收到用户发送的短信。 */
     "code"?: string;
   };
   check_url_safely: {
@@ -115,8 +125,8 @@ export interface ActionParams {
     "self_id": number;
     /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID */
     "protocol_id": number;
-    /** 资源地址 */
-    "url"?: string;
+    /** 待检测的网址 URL */
+    "url": string;
   };
   clear_account_cache: {
     /** 当前框架内的 QQ 号，5–10 位整数。 */
@@ -130,11 +140,11 @@ export interface ActionParams {
     /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID */
     "protocol_id": number;
     /** get_qzone_friend_feeds 返回的完整动态对象 */
-    "feed"?: Record<string, unknown>;
+    "feed": Record<string, unknown>;
     /** 正文内容 */
     "content"?: string;
     /** 图片来源数组，最多 9 项 */
-    "images"?: unknown[];
+    "images"?: Record<string, unknown>[];
   };
   confirm_identity_sms: {
     /** 当前框架内的 QQ 号，5–10 位整数。 */
@@ -162,7 +172,7 @@ export interface ActionParams {
     /** 群类型标识 */
     "group_type_flag"?: number;
     /** QQ 号数组 */
-    "user_ids"?: unknown[];
+    "user_ids"?: number[];
   };
   create_group_file_folder: {
     /** 当前框架内的账号 QQ 号 */
@@ -187,10 +197,12 @@ export interface ActionParams {
     "lloc": string;
   };
   delete_account: {
-    /** 当前框架内的 QQ 号，5–10 位整数。 */
+    /** 当前框架内的 QQ 号（5–10 位整数）或官方机器人 AppID（5–16 位数字）。 */
     "self_id": number;
-    /** 账号实例的协议 ID；必须显式提供，0 是有效 ID。用 get_protocol_list 查询，不使用 client_type 替代。 */
+    /** 账号实例的协议 ID；必须显式提供，0 是有效 ID（官方机器人为 9 或 10）。用 get_protocol_list 查询，不使用 client_type 替代。 */
     "protocol_id": number;
+    /** 官方机器人 AppID 字符串；省略时使用 self_id。 */
+    "app_id"?: string;
   };
   delete_filtered_friend_notification: {
     /** 当前框架内的 QQ 号，5–10 位整数。 */
@@ -220,7 +232,7 @@ export interface ActionParams {
     /** 群文件业务 ID，可从文件列表获取 */
     "busid"?: number;
     /** 父目录 ID */
-    "parent_folder_id"?: number;
+    "parent_folder_id"?: string;
   };
   delete_group_folder: {
     /** 当前框架内的账号 QQ 号 */
@@ -269,10 +281,10 @@ export interface ActionParams {
     "self_id": number;
     /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID */
     "protocol_id": number;
-    /** 要执行的任务名称数组，至少 1 项；可通过 level_task_management 查询当前支持项目 */
-    "tasks": unknown[];
-    /** 省略时首次执行，补挂只处理未完成的任务。 */
-    "mode"?: "first" | "makeup";
+    /** 要执行的任务名称数组，至少 1 项；可通过 level_task_management 查询当前支持项目（如 `去日签卡打一次卡`、`去看免费小说`、`去元宝提问1次` 等） */
+    "tasks": string[];
+    /** 省略或传 first 为首次执行，传 makeup 为补挂。补挂先核对今日进度，已完成的任务不重复执行。 */
+    "mode"?: string;
   };
   fetch_ptt_text: {
     /** 当前框架内的账号 QQ 号 */
@@ -287,6 +299,28 @@ export interface ActionParams {
   file_transfer: {
     /** start_upload、write、finish、start_download、read、status 或 cleanup。 */
     "operation": string;
+    /** 文件显示名（start_upload / start_download 可选）。 */
+    "filename"?: string;
+    /** 文件总字节数（start_upload 必填，可为 0）。 */
+    "size"?: number;
+    /** 原始完整文件的 64 位十六进制摘要（start_upload 必填，start_download 可选校验）。 */
+    "sha256"?: string;
+    /** 当前服务的传输会话标识（write、finish、read、status、cleanup 必填）。 */
+    "token"?: string;
+    /** 字节偏移量（write、read 必填）。 */
+    "offset"?: number;
+    /** 分片内容的标准 Base64 字符串（write 必填）。 */
+    "data"?: string;
+    /** 读取字节长度，默认 65536，范围 1–1048576（read 可选）。 */
+    "length"?: number;
+    /** 公网 HTTP(S) 地址、允许读取的本地路径 / file:// 路径或当前服务的已完成 transfer:// 引用（start_download 必填）。 */
+    "source"?: string;
+    /** 下载处理类型：file（默认）、image 或 record（start_download 可选）。 */
+    "kind"?: string;
+    /** 仅 kind=record 时可传 mp3 或 wav（start_download 可选）。 */
+    "out_format"?: string;
+    /** 下载请求头对象（start_download 可选；禁止 Host、Connection 等受限头）。 */
+    "headers"?: Record<string, unknown>;
   };
   generate_ai_voice: {
     /** 当前框架内的账号 QQ 号 */
@@ -305,10 +339,12 @@ export interface ActionParams {
   get_account_management_context: {
   };
   get_account_recent_logs: {
-    /** 当前框架内的 QQ 号，5–10 位整数。 */
+    /** 当前框架内的 QQ 号（5–10 位整数）或官方机器人 AppID（5–16 位数字）。 */
     "self_id": number;
-    /** 账号实例的协议 ID；必须显式提供，0 是有效 ID。用 get_protocol_list 查询，不使用 client_type 替代。 */
+    /** 账号实例的协议 ID；必须显式提供，0 是有效 ID（官方机器人为 9 或 10）。用 get_protocol_list 查询，不使用 client_type 替代。 */
     "protocol_id": number;
+    /** 官方机器人 AppID 字符串；省略时使用 self_id。 */
+    "app_id"?: string;
   };
   get_account_settings: {
   };
@@ -323,10 +359,12 @@ export interface ActionParams {
     "chat_type"?: number;
   };
   get_bot_info: {
-    /** 当前框架内的 QQ 号，5–10 位整数。 */
+    /** 当前框架内的 QQ 号（5–10 位整数）或官方机器人 AppID（5–16 位数字）。 */
     "self_id": number;
-    /** 账号实例的协议 ID；必须显式提供，0 是有效 ID。用 get_protocol_list 查询，不使用 client_type 替代。 */
+    /** 账号实例的协议 ID；必须显式提供，0 是有效 ID（官方机器人为 9 或 10）。用 get_protocol_list 查询，不使用 client_type 替代。 */
     "protocol_id": number;
+    /** 官方机器人 AppID 字符串；省略时使用 self_id。 */
+    "app_id"?: string;
   };
   get_bot_list: {
   };
@@ -373,9 +411,9 @@ export interface ActionParams {
     "group_id": number;
   };
   get_farm_friends: {
-    /** 当前框架内的账号 QQ 号 */
+    /** 当前框架内的在线账号 QQ 号。 */
     "self_id": number;
-    /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID */
+    /** 账号实例的协议 ID。通过 [get_protocol_list](/api/get_protocol_list.html) 查询，须显式传入，`0` 有效。 */
     "protocol_id": number;
   };
   get_filtered_friend_notifications: {
@@ -453,9 +491,9 @@ export interface ActionParams {
   get_friend_vip_info: {
     /** 当前框架内的在线账号 QQ 号 */
     "self_id": number;
-    /** 账号协议 ID，从 get_protocol_list 获取，0 也是有效值 */
+    /** 账号协议 ID，从 [get_protocol_list](/api/get_protocol_list.html) 获取，0 也是有效值 */
     "protocol_id": number;
-    /** 好友 QQ 号，不能与 self_id 相同 */
+    /** 好友 QQ 号，不能与 `self_id` 相同 */
     "user_id": number;
   };
   get_friend_voice_url: {
@@ -703,19 +741,19 @@ export interface ActionParams {
   get_music_ark: {
     /** 当前框架内的在线账号 QQ 号 */
     "self_id": number;
-    /** 账号协议 ID，从 get_protocol_list 获取，0 也是有效值 */
+    /** 账号协议 ID，从 [get_protocol_list](/api/get_protocol_list.html) 获取，0 也是有效值 */
     "protocol_id": number;
-    /** 音乐平台。网易云音乐建议传字符串 `"163"`，也可传 `"netease"`。QQ 音乐传 `"qq"`（默认） */
+    /** 音乐平台。网易云音乐传 `"163"` 或 `"netease"`，QQ 音乐传 `"qq"`（默认） */
     "type"?: string;
     /** 歌曲标题，最多 200 字 */
     "title": string;
     /** 歌手或歌曲说明，最多 300 字 */
     "content": string;
-    /** 点击卡片后打开的歌曲页面地址（HTTP/HTTPS） */
+    /** 点击卡片后打开的歌曲页面地址 */
     "url": string;
-    /** 可直接播放的音频地址（HTTP/HTTPS） */
+    /** 可直接播放的音频地址 */
     "audio": string;
-    /** 歌曲封面图片地址（HTTP/HTTPS） */
+    /** 歌曲封面图片地址 */
     "image": string;
   };
   get_protocol_list: {
@@ -729,13 +767,15 @@ export interface ActionParams {
     "domain": string;
   };
   get_qq_level_active_days: {
+    /** 当前框架内的账号 QQ 号 */
     "self_id": number;
+    /** 从 [get_protocol_list](/api/get_protocol_list.html) 获取，0 也是有效 ID */
     "protocol_id": number;
   };
   get_qq_classic_farm_code: {
     /** 当前框架内的账号 QQ 号 */
     "self_id": number;
-    /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID */
+    /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID，不是固定的平台枚举 */
     "protocol_id": number;
   };
   get_qun_album_list: {
@@ -753,6 +793,12 @@ export interface ActionParams {
     "self_id": number;
     /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID */
     "protocol_id": number;
+    /** 分页游标，翻页时原样传入上一页响应值；首页省略 */
+    "attach_info"?: string;
+    /** 刷新会话标识，翻页时原样传入上一页响应值 */
+    "refresh_id"?: string;
+    /** 上一页最后一条动态的联合标识（标准 Base64 字符串） */
+    "last_feed_union_id"?: string;
   };
   get_received_profile_likes: {
     /** 当前框架内的账号 QQ 号 */
@@ -825,10 +871,10 @@ export interface ActionParams {
     "self_id": number;
     /** 账号实例的协议 ID；必须显式提供，0 是有效 ID。用 get_protocol_list 查询，不使用 client_type 替代。 */
     "protocol_id": number;
-    /** 3：用户向指定号码发送短信；4：接收短信。 */
-    "verify_type": number;
-    /** 当前安全验证流程返回的 sign。 */
-    "sign": string;
+    /** 3：用户向指定号码发送短信；4：接收短信。NTLogin 必填，WTLogin / TIM 可省略。 */
+    "verify_type"?: number;
+    /** 当前安全验证流程返回的 sign；NTLogin 必填，WTLogin / TIM 可省略。 */
+    "sign"?: string;
   };
   get_social_lock_status: {
     /** 当前框架内的 QQ 号，5–10 位整数。 */
@@ -865,10 +911,12 @@ export interface ActionParams {
     "avatar_only"?: boolean;
   };
   get_version_info: {
-    /** 当前框架内的 QQ 号，5–10 位整数。 */
+    /** 当前框架内的 QQ 号（5–10 位整数）或官方机器人 AppID（5–16 位数字）。 */
     "self_id": number;
-    /** 账号实例的协议 ID；必须显式提供，0 是有效 ID。用 get_protocol_list 查询，不使用 client_type 替代。 */
+    /** 账号实例的协议 ID；必须显式提供，0 是有效 ID（官方机器人为 9 或 10）。用 get_protocol_list 查询，不使用 client_type 替代。 */
     "protocol_id": number;
+    /** 官方机器人 AppID 字符串；省略时使用 self_id。 */
+    "app_id"?: string;
   };
   grab_group_voice_red_packet: {
     /** 当前框架内的账号 QQ 号 */
@@ -884,7 +932,7 @@ export interface ActionParams {
     /** 预领取查询返回的令牌 */
     "claim_token"?: string;
     /** 语音红包验证结果标识 */
-    "voice_rate_id"?: Record<string, unknown>;
+    "voice_rate_id"?: string;
   };
   grab_red_packet: {
     /** 当前框架内的账号 QQ 号 */
@@ -908,7 +956,7 @@ export interface ActionParams {
     /** 目标群号 */
     "group_id": number;
     /** QQ 号数组 */
-    "user_ids": unknown[];
+    "user_ids": number[];
     /** 来源群；0 或省略时从好友解析目标，非零时从该群成员解析 */
     "source_group_id"?: number;
   };
@@ -946,7 +994,7 @@ export interface ActionParams {
     /** 目标 QQ 号 */
     "user_id": number;
     /** QQ 号数组 */
-    "user_ids": unknown[];
+    "user_ids": number[];
     /** 移出成员后是否拒绝其再次申请 */
     "reject_add_request": boolean;
   };
@@ -966,14 +1014,14 @@ export interface ActionParams {
     /** status、settings、panel 或 run。 */
     "operation": string;
     /** settings 必填，run 可选；任务名称来自 status.supported_tasks，最多 100 项。 */
-    "tasks"?: unknown[];
+    "tasks"?: string[];
     /** 是否启用每日自动执行；允许 tasks 为 []，空计划不会执行任务。 */
     "schedule_enabled"?: boolean;
     /** 上海时间（UTC+8），24 小时 HH:mm。 */
     "schedule_time"?: string;
     /** 仅 panel 使用，默认 false；true 强制重新获取任务面板。 */
     "refresh"?: boolean;
-    /** 涉及电脑在线任务时，可指定同 QQ已有的 Linux 实例协议 ID；省略时自动匹配。没有匹配实例时，在执行任务时自动创建 Linux 账号并尝试免扫登录；保存配置不会创建账号。存在多个匹配实例时需明确指定。 */
+    /** 涉及电脑在线任务时，可指定同 QQ 已存在的 Linux QQ 实例协议 ID；省略时自动选择。 */
     "pc_protocol_id"?: number;
   };
   like_qzone_feed: {
@@ -982,8 +1030,8 @@ export interface ActionParams {
     /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID */
     "protocol_id": number;
     /** get_qzone_friend_feeds 返回的完整动态对象 */
-    "feed"?: Record<string, unknown>;
-    /** 可选：本次点赞使用的空间个性赞装扮 ID（正整数）；不传时自动携带账号当前已佩戴的个性赞，传 -1 强制使用默认普通赞 */
+    "feed": Record<string, unknown>;
+    /** 本次点赞使用的空间个性赞装扮 ID（正整数，如 `201807`）；省略时自动检测并携带该账号当前已佩戴且具备有效权益的个性赞（包含手机端或 `set_qzone_custom_praise` 已设置的装扮，若会员过期则自动回退为普通赞），显式传入无权限的装扮 ID 时返回明确错误，传 `-1` 则强制本次发送默认普通赞 */
     "item_id"?: number;
   };
   like_user_profile: {
@@ -997,10 +1045,12 @@ export interface ActionParams {
     "like_count"?: number;
   };
   login_account: {
-    /** 当前框架内的 QQ 号，5–10 位整数。 */
+    /** 当前框架内的 QQ 号（5–10 位整数）或官方机器人 AppID（5–16 位数字）。 */
     "self_id": number;
-    /** 账号实例的协议 ID；必须显式提供，0 是有效 ID。用 get_protocol_list 查询，不使用 client_type 替代。 */
+    /** 账号实例的协议 ID；必须显式提供，0 是有效 ID（官方机器人为 9 或 10）。用 get_protocol_list 查询，不使用 client_type 替代。 */
     "protocol_id": number;
+    /** 官方机器人 AppID 字符串；省略时使用 self_id。 */
+    "app_id"?: string;
   };
   login_captcha: {
     /** 当前框架内的 QQ 号，5–10 位整数。 */
@@ -1016,7 +1066,7 @@ export interface ActionParams {
     /** GET（默认）或 POST。 */
     "method"?: string;
     /** 只允许 User-Agent、Accept、Accept-Language、Content-Type。 */
-    "headers"?: Record<string, unknown>;
+    "headers"?: Record<string, string>;
     /** 请求正文，最多 1 MiB。 */
     "body"?: string;
   };
@@ -1111,10 +1161,12 @@ export interface ActionParams {
     "randstr": string;
   };
   offline_account: {
-    /** 当前框架内的 QQ 号，5–10 位整数。 */
+    /** 当前框架内的 QQ 号（5–10 位整数）或官方机器人 AppID（5–16 位数字）。 */
     "self_id": number;
-    /** 账号实例的协议 ID；必须显式提供，0 是有效 ID。用 get_protocol_list 查询，不使用 client_type 替代。 */
+    /** 账号实例的协议 ID；必须显式提供，0 是有效 ID（官方机器人为 9 或 10）。用 get_protocol_list 查询，不使用 client_type 替代。 */
     "protocol_id": number;
+    /** 官方机器人 AppID 字符串；省略时使用 self_id。 */
+    "app_id"?: string;
   };
   open_account_security_access: {
     /** 当前框架内的 QQ 号，5–10 位整数。 */
@@ -1141,8 +1193,10 @@ export interface ActionParams {
     "self_id": number;
     /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID */
     "protocol_id": number;
-    /** 正文内容 */
-    "content": string;
+    /** 正文内容；当 segments 与 images 均为空时必填 */
+    "content"?: string;
+    /** 富文本片段数组（支持文本、@好友与表情；图片说说暂不支持 segments，请使用 content） */
+    "segments"?: Record<string, unknown>[];
     /** 1 所有人；2 好友；5 仅自己；默认 1 */
     "visibility"?: number;
     /** 是否启用上游 24 小时自动删除；默认 false */
@@ -1150,7 +1204,7 @@ export interface ActionParams {
     /** 是否声明内容为 AI 生成；默认 false */
     "declare_ai_generated"?: boolean;
     /** 图片来源数组，最多 9 项 */
-    "images"?: unknown[];
+    "images"?: string[];
   };
   qmate_accept_invite: {
     /** 当前框架内的 QQ 号，5–10 位整数。 */
@@ -1317,7 +1371,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1337,7 +1391,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1367,7 +1421,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1427,7 +1481,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1477,7 +1531,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1487,7 +1541,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1527,7 +1581,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1537,7 +1591,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1557,7 +1611,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1567,7 +1621,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1577,7 +1631,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1587,7 +1641,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1607,7 +1661,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1617,7 +1671,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1667,7 +1721,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1687,7 +1741,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1697,7 +1751,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1707,7 +1761,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1717,7 +1771,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1737,7 +1791,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1767,7 +1821,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1777,7 +1831,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1787,7 +1841,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1817,7 +1871,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1827,7 +1881,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1837,7 +1891,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1847,7 +1901,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1887,7 +1941,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1897,7 +1951,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1907,7 +1961,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1917,7 +1971,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1927,7 +1981,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1937,7 +1991,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1947,7 +2001,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1967,7 +2021,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1977,7 +2031,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1987,7 +2041,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -1997,7 +2051,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -2017,7 +2071,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -2057,7 +2111,7 @@ export interface ActionParams {
     "self_id": number;
     /** Android 协议配置 ID */
     "protocol_id": number;
-    /** 默认 ``；可选 oidb / sso，仅有 OIDB 的操作不接受 sso */
+    /** 默认 `oidb`；可选 `oidb` / `sso`，仅有 OIDB 的操作不接受 `sso` */
     "transport"?: string;
     /** 下表业务字段；省略时为 {} */
     "request"?: Record<string, unknown>;
@@ -2198,7 +2252,7 @@ export interface ActionParams {
     /** 继续登录类型，默认 0；应与当前验证步骤匹配。 */
     "login_type"?: number;
     /** 该登录类型需要的附加值，例如 ticket/randstr 或 verify_sign。 */
-    "extra"?: Record<string, unknown>;
+    "extra"?: Record<string, string>;
   };
   retry_account_security_verify: {
     /** 当前框架内的 QQ 号，5–10 位整数。 */
@@ -2208,14 +2262,14 @@ export interface ActionParams {
     /** 继续登录类型，默认 0；应与当前验证步骤匹配。 */
     "login_type"?: number;
     /** 该登录类型需要的附加值，例如 ticket/randstr 或 verify_sign。 */
-    "extra"?: Record<string, unknown>;
+    "extra"?: Record<string, string>;
   };
   scan_qr: {
     /** 当前框架内的账号 QQ 号 */
     "self_id": number;
     /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID */
     "protocol_id": number;
-    /** 待扫码业务二维码中的实际 k 值，不能为空。 */
+    /** 待扫码业务二维码中的实际 k 值，不能为空 */
     "k": string;
   };
   sdk_auth_api: {
@@ -2228,7 +2282,7 @@ export interface ActionParams {
     /** 应用授权响应类型 */
     "response_type"?: string;
     /** 申请的开放 API 权限列表 */
-    "openapi"?: unknown[];
+    "openapi"?: number[];
     /** 平台标识 */
     "pf"?: string;
     /** 支付授权选项 */
@@ -2262,7 +2316,7 @@ export interface ActionParams {
     /** 目标 QQ 号 */
     "user_id": number;
     /** 消息段数组，结构见消息段参考 */
-    "message"?: unknown[];
+    "message"?: Record<string, unknown>[];
     /** 当前账号消息缓存中的引用编号，与 message 二选一 */
     "source_message_id"?: number;
   };
@@ -2296,7 +2350,7 @@ export interface ActionParams {
     /** 目标群号 */
     "group_id": number;
     /** 消息段数组，结构见消息段参考 */
-    "message"?: unknown[];
+    "message"?: Record<string, unknown>[];
     /** 当前账号消息缓存中的引用编号，与 message 二选一 */
     "source_message_id"?: number;
   };
@@ -2336,7 +2390,7 @@ export interface ActionParams {
     /** 目标 QQ 号 */
     "user_id": number;
     /** 消息段数组，结构见消息段参考 */
-    "message": unknown[];
+    "message": Record<string, unknown>[];
   };
   send_packet: {
     /** 当前框架内的账号 QQ 号 */
@@ -2591,7 +2645,7 @@ export interface ActionParams {
     "protocol_id": number;
     /** 消息事件或发送结果中的框架消息编号 */
     "message_id": number;
-    /** 表情回应 ID */
+    /** 表情回应 ID，不能为空 */
     "emoji_id": string;
     /** true 添加表情回应，false 取消 */
     "set": boolean;
@@ -2641,16 +2695,16 @@ export interface ActionParams {
     "protocol_id": number;
     /** 腾讯验证码完成后返回的 ticket。 */
     "ticket": string;
-    /** 同一次验证返回的 randstr。 */
-    "randstr": string;
+    /** 同一次验证返回的 randstr；NTLogin 必填，WTLogin / TIM 可省略。 */
+    "randstr"?: string;
   };
   translate_en2zh: {
     /** 当前框架内的账号 QQ 号 */
     "self_id": number;
     /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID */
     "protocol_id": number;
-    /** 待翻译文本数组或翻译结果 */
-    "words"?: unknown[];
+    /** 待翻译英文文本数组（至少 1 项） */
+    "words": string[];
   };
   unlike_qzone_feed: {
     /** 当前框架内的账号 QQ 号 */
@@ -2658,19 +2712,27 @@ export interface ActionParams {
     /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID */
     "protocol_id": number;
     /** get_qzone_friend_feeds 返回的完整动态对象 */
-    "feed"?: Record<string, unknown>;
+    "feed": Record<string, unknown>;
   };
   update_account: {
-    /** 当前框架内的 QQ 号，5–10 位整数。 */
+    /** 当前框架内的 QQ 号（5–10 位整数）或官方机器人 AppID（5–16 位数字）。 */
     "self_id": number;
-    /** 账号实例的协议 ID；必须显式提供，0 是有效 ID。用 get_protocol_list 查询，不使用 client_type 替代。 */
+    /** 当前账号实例的协议 ID；必须显式提供，0 是有效 ID（官方机器人为 9 或 10）。用 get_protocol_list 查询，不使用 client_type 替代。 */
     "protocol_id": number;
-    /** 更新后的协议 ID；不变时也需显式传原 ID。 */
-    "new_protocol_id": number;
-    /** 必填条件：按协议。Android 必填；Linux 可留空，留空时登录使用二维码。 */
+    /** 更新后的协议 ID；Android / Linux 账号需显式传目标或原 ID，官方机器人仅修改密钥 / 昵称 / Intents 时可省略，也可在 9 与 10 之间切换。 */
+    "new_protocol_id"?: number;
+    /** Android 必填；Linux 可留空（留空时登录使用二维码）；官方机器人无需填写。 */
     "password"?: string;
-    /** 1=NT，0=WTLogin；新增默认1，更新省略保留。WTLogin仅支持Android。 */
+    /** 1=NT，0=WTLogin；新增默认 1，更新省略保留。WTLogin 仅支持 Android。 */
     "nt"?: number;
+    /** 官方机器人（protocol_id 为 9 或 10）AppID 字符串；省略时使用 self_id。 */
+    "app_id"?: string;
+    /** 官方机器人新的 AppSecret；已存在凭证且无需更换密钥时可省略。 */
+    "app_secret"?: string;
+    /** 官方机器人显示名称；省略时保留原名称。 */
+    "nickname"?: string;
+    /** 官方机器人订阅事件 Intents 位掩码；省略或 0 时保留原 Intents。 */
+    "intents"?: number;
   };
   upload_friend_forward_msg: {
     /** 当前框架内的账号 QQ 号 */
@@ -2682,7 +2744,7 @@ export interface ActionParams {
     /** 是否在上传后发送转发消息；默认 false */
     "send"?: boolean;
     /** 转发节点数组，详见下方结构 */
-    "messages": unknown[];
+    "messages": Record<string, unknown>[];
   };
   upload_friend_image: {
     /** 当前框架内的在线 QQ 账号。 */
@@ -2748,7 +2810,7 @@ export interface ActionParams {
     /** 是否在上传后发送转发消息；默认 false */
     "send"?: boolean;
     /** 转发节点数组，详见下方结构 */
-    "messages": unknown[];
+    "messages": Record<string, unknown>[];
   };
   upload_group_image: {
     /** 当前框架内的在线 QQ 账号。 */
@@ -2888,7 +2950,980 @@ export interface ActionParams {
     /** 最近读取的修订号，至少为 1。 */
     "revision": number;
   };
-  // BEGIN V360 ACTIONS
+  ob_send_message: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 可选，9=WebSocket，10=Webhook。 */
+    "protocol_id"?: number;
+    /** 消息场景：group / c2c / channel / direct。 */
+    "scope": string;
+    /** 目标 group_openid / user_openid / channel_id / guild_id。 */
+    "target": string;
+    /** 官方消息体 JSON（如 content、msg_type、msg_id、msg_seq、markdown、keyboard、media、card 等）。 */
+    "payload": Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_send_stream_message: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 固定为 c2c。 */
+    "scope": string;
+    /** 目标 user_openid。 */
+    "target": string;
+    /** 官方流式分片参数（content_raw、index、input_state、msg_id、msg_seq、stream_msg_id 等）。 */
+    "payload": Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_delete_message: {
+    /** 官方机器人 AppID。 */
+    "self_id"?: number;
+    /** group / c2c / channel / direct。 */
+    "scope": string;
+    /** 目标 OpenID 或频道 ID。 */
+    "target": string;
+    /** 要撤回的消息 ID。 */
+    "message_id": string;
+    /** 仅频道/私信生效：是否隐藏撤回小灰条。 */
+    "hidetip"?: boolean;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_upload_media: {
+    /** 官方机器人 AppID。 */
+    "self_id"?: number;
+    /** group 或 c2c。 */
+    "scope": string;
+    /** 目标 group_openid 或 user_openid。 */
+    "target": string;
+    /** 含 file_type(1图2视频3语音4文件)、url 或 file_data、srv_send_msg。 */
+    "payload": Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_ack_interaction: {
+    /** 官方机器人 AppID。 */
+    "self_id"?: number;
+    /** 互动事件 ID。 */
+    "interaction_id": string;
+    /** 回调状态码（0 成功，1 失败，2 频繁，3 重复，4 无权限，5 仅管理员）。 */
+    "code": number;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_me: {
+    /** 官方机器人 AppID。 */
+    "self_id"?: number;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_channels: {
+    /** 官方机器人 AppID。 */
+    "self_id"?: number;
+    /** 频道服务器 guild_id。 */
+    "target": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_add_guild_member_role: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 guild_id。 */
+    "guild_id": string;
+    /** 路径参数 user_id。 */
+    "user_id": string;
+    /** 路径参数 role_id。 */
+    "role_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_add_message_reaction: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 路径参数 message_id。 */
+    "message_id": string;
+    /** 路径参数 emoji_type。 */
+    "emoji_type": string;
+    /** 路径参数 emoji_id。 */
+    "emoji_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_add_pin: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 路径参数 message_id。 */
+    "message_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_approve_group_join_request: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 群聊场景，固定 group。 */
+    "scope"?: string;
+    /** 路径参数 target。 */
+    "target": string;
+    /** 路径参数 member_openid。 */
+    "member_openid": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_complete_media_image: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_control_audio: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_create_api_permission_demand: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 guild_id。 */
+    "guild_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_create_channel: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 guild_id。 */
+    "guild_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_create_channel_announce: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_create_direct_message: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_create_guild_announce: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 guild_id。 */
+    "guild_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_create_guild_role: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 guild_id。 */
+    "guild_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_create_join_approval_strategy: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_create_panel: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_create_schedule: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_create_thread: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_delete_channel: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_delete_channel_announce: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 路径参数 message_id。 */
+    "message_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_delete_guild_announce: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 guild_id。 */
+    "guild_id": string;
+    /** 路径参数 message_id。 */
+    "message_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_delete_guild_member: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 guild_id。 */
+    "guild_id": string;
+    /** 路径参数 user_id。 */
+    "user_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_delete_guild_member_role: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 guild_id。 */
+    "guild_id": string;
+    /** 路径参数 user_id。 */
+    "user_id": string;
+    /** 路径参数 role_id。 */
+    "role_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_delete_guild_role: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 guild_id。 */
+    "guild_id": string;
+    /** 路径参数 role_id。 */
+    "role_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_delete_join_approval_strategy: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 strategy_id。 */
+    "strategy_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_delete_media_image: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 image_id。 */
+    "image_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_delete_message_reaction: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 路径参数 message_id。 */
+    "message_id": string;
+    /** 路径参数 emoji_type。 */
+    "emoji_type": string;
+    /** 路径参数 emoji_id。 */
+    "emoji_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_delete_panel: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 panel_id。 */
+    "panel_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_delete_pin: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 路径参数 message_id。 */
+    "message_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_delete_schedule: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 路径参数 schedule_id。 */
+    "schedule_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_delete_thread: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 路径参数 thread_id。 */
+    "thread_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_execute_join_approval_strategy: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 strategy_id。 */
+    "strategy_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_finish_media_upload: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 媒体场景：group 或 c2c。 */
+    "scope": string;
+    /** 路径参数 target。 */
+    "target": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_generate_url_link: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_channel: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_channel_message: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 路径参数 message_id。 */
+    "message_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_channel_online_nums: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_channel_permissions: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 路径参数 user_id。 */
+    "user_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_channel_role_permissions: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 路径参数 role_id。 */
+    "role_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_channel_voice_members: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_gateway: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_gateway_bot: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_group_announces: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 群聊场景，固定 group。 */
+    "scope"?: string;
+    /** 路径参数 target。 */
+    "target": string;
+    /** 查询参数 cursor。 */
+    "cursor"?: string;
+    /** 查询参数 limit。 */
+    "limit"?: number;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_group_bot_state: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 群聊场景，固定 group。 */
+    "scope"?: string;
+    /** 路径参数 target。 */
+    "target": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_group_info: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 群聊场景，固定 group。 */
+    "scope"?: string;
+    /** 路径参数 target。 */
+    "target": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_group_join_requests: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 群聊场景，固定 group。 */
+    "scope"?: string;
+    /** 路径参数 target。 */
+    "target": string;
+    /** 查询参数 cursor。 */
+    "cursor"?: string;
+    /** 查询参数 limit。 */
+    "limit"?: number;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_group_member: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 群聊场景，固定 group。 */
+    "scope"?: string;
+    /** 路径参数 target。 */
+    "target": string;
+    /** 路径参数 member_openid。 */
+    "member_openid": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_group_member_blacklist: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 群聊场景，固定 group。 */
+    "scope"?: string;
+    /** 路径参数 target。 */
+    "target": string;
+    /** 查询参数 cursor。 */
+    "cursor"?: string;
+    /** 查询参数 limit。 */
+    "limit"?: number;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_group_members: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 群聊场景，固定 group。 */
+    "scope"?: string;
+    /** 路径参数 target。 */
+    "target": string;
+    /** 查询参数 cursor。 */
+    "cursor"?: string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_group_mute: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 群聊场景，固定 group。 */
+    "scope"?: string;
+    /** 路径参数 target。 */
+    "target": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_guild: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 guild_id。 */
+    "guild_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_guild_api_permissions: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 guild_id。 */
+    "guild_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_guild_member: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 guild_id。 */
+    "guild_id": string;
+    /** 路径参数 user_id。 */
+    "user_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_guild_members: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 guild_id。 */
+    "guild_id": string;
+    /** 查询参数 after。 */
+    "after"?: string;
+    /** 查询参数 limit。 */
+    "limit"?: number;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_guild_message_setting: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 guild_id。 */
+    "guild_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_guild_role_members: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 guild_id。 */
+    "guild_id": string;
+    /** 路径参数 role_id。 */
+    "role_id": string;
+    /** 查询参数 start_index。 */
+    "start_index"?: string;
+    /** 查询参数 limit。 */
+    "limit"?: number;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_guild_roles: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 guild_id。 */
+    "guild_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_guilds: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 查询参数 before。 */
+    "before"?: string;
+    /** 查询参数 after。 */
+    "after"?: string;
+    /** 查询参数 limit。 */
+    "limit"?: number;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_join_approval_strategies: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 查询参数 cursor。 */
+    "cursor"?: string;
+    /** 查询参数 limit。 */
+    "limit"?: number;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_media_images: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 查询参数 cursor。 */
+    "cursor"?: string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_menu: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_message_reaction_users: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 路径参数 message_id。 */
+    "message_id": string;
+    /** 路径参数 emoji_type。 */
+    "emoji_type": string;
+    /** 路径参数 emoji_id。 */
+    "emoji_id": string;
+    /** 查询参数 cookie。 */
+    "cookie"?: string;
+    /** 查询参数 limit。 */
+    "limit"?: number;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_panel: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 panel_id。 */
+    "panel_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_panels: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 查询参数 scope。 */
+    "scope"?: string;
+    /** 查询参数 cursor。 */
+    "cursor"?: string;
+    /** 查询参数 limit。 */
+    "limit"?: number;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_pins: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_schedule: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 路径参数 schedule_id。 */
+    "schedule_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_schedules: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 查询参数 since。 */
+    "since"?: number;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_thread: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 路径参数 thread_id。 */
+    "thread_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_threads: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_get_user_info: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 user_openid。 */
+    "user_openid": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_join_mic: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_leave_mic: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_mute_guild: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 guild_id。 */
+    "guild_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_mute_guild_member: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 guild_id。 */
+    "guild_id": string;
+    /** 路径参数 user_id。 */
+    "user_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_prepare_media_image: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_prepare_media_upload: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 媒体场景：group 或 c2c。 */
+    "scope": string;
+    /** 路径参数 target。 */
+    "target": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_remove_group_members: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 群聊场景，固定 group。 */
+    "scope"?: string;
+    /** 路径参数 target。 */
+    "target": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_set_channel_permissions: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 路径参数 user_id。 */
+    "user_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_set_channel_role_permissions: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 路径参数 role_id。 */
+    "role_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_set_group_mute: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 群聊场景，固定 group。 */
+    "scope"?: string;
+    /** 路径参数 target。 */
+    "target": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_set_menu: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_set_panel_target: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 panel_id。 */
+    "panel_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_update_channel: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_update_channel_message: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 路径参数 message_id。 */
+    "message_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_update_group_member_blacklist: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 群聊场景，固定 group。 */
+    "scope"?: string;
+    /** 路径参数 target。 */
+    "target": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_update_guild_role: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 guild_id。 */
+    "guild_id": string;
+    /** 路径参数 role_id。 */
+    "role_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_update_join_approval_strategy: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 strategy_id。 */
+    "strategy_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_update_join_approval_whitelist: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 strategy_id。 */
+    "strategy_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_update_panel: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 panel_id。 */
+    "panel_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
+  ob_update_schedule: {
+    /** 官方机器人 AppID（数字）。 */
+    "self_id"?: number;
+    /** 路径参数 channel_id。 */
+    "channel_id": string;
+    /** 路径参数 schedule_id。 */
+    "schedule_id": string;
+    /** 官方接口 JSON 请求体对象。 */
+    "payload"?: Record<string, unknown>;
+    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
+    "app_id"?: string;
+  };
   draw_group_lucky_word: {
     /** 当前框架内的账号 QQ 号 */
     "self_id": number;
@@ -2933,8 +3968,6 @@ export interface ActionParams {
     /** 消息接收方式：0 未指定、1 正常通知、2 群助手、3 屏蔽、4 接收但不通知 */
     "mask": number;
   };
-  // END V360 ACTIONS
-  // BEGIN V361 ACTIONS
   get_account_auto_login: {
     /** 当前框架内的账号 QQ 号（或 QQbot AppID） */
     "self_id": number;
@@ -2951,986 +3984,9 @@ export interface ActionParams {
     /** 自动登录策略："on"（开启）、"off"（关闭）、"inherit"（跟随框架全局自动登录设置）；未传 enable 时必填 */
     "mode"?: string;
   };
-  // END V361 ACTIONS
-  // BEGIN OFFICIAL BOT ACTIONS
-  ob_send_message: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 可选，9=WebSocket，10=Webhook。 */
-    "protocol_id"?: number;
-    /** 消息场景：group / c2c / channel / direct。 */
-    "scope": string;
-    /** 目标 group_openid / user_openid / channel_id / guild_id。 */
-    "target": string;
-    /** 官方消息体 JSON（如 content、msg_type、msg_id、msg_seq、markdown、keyboard、media、card 等）。 */
-    "payload": Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_send_stream_message: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 固定为 c2c。 */
-    "scope": string;
-    /** 目标 user_openid。 */
-    "target": string;
-    /** 单聊流式分片。使用 input_mode、input_state、index、content_type、content_raw、msg_id 和 msg_seq，首片省略 stream_msg_id，续片和结束片填入首片返回的 id。 */
-    "payload": Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_delete_message: {
-    /** 官方机器人 AppID。 */
-    "self_id": number;
-    /** group / c2c / channel / direct。 */
-    "scope": string;
-    /** 目标 OpenID 或频道 ID。 */
-    "target": string;
-    /** 要撤回的消息 ID。 */
-    "message_id": string;
-    /** 仅频道/私信生效：是否隐藏撤回小灰条。 */
-    "hidetip"?: boolean;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_upload_media: {
-    /** 官方机器人 AppID。 */
-    "self_id": number;
-    /** group 或 c2c。 */
-    "scope": string;
-    /** 目标 group_openid 或 user_openid。 */
-    "target": string;
-    /** 含 file_type(1图2视频3语音4文件)、url 或 file_data、srv_send_msg。 */
-    "payload": Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_ack_interaction: {
-    /** 官方机器人 AppID。 */
-    "self_id": number;
-    /** 互动事件 ID。 */
-    "interaction_id": string;
-    /** 回调状态码（0 成功，1 失败，2 频繁，3 重复，4 无权限，5 仅管理员）。 */
-    "code": number;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_me: {
-    /** 官方机器人 AppID。 */
-    "self_id": number;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_channels: {
-    /** 官方机器人 AppID。 */
-    "self_id": number;
-    /** 频道服务器 guild_id。 */
-    "target": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_add_guild_member_role: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 guild_id。 */
-    "guild_id": string;
-    /** 路径参数 user_id。 */
-    "user_id": string;
-    /** 路径参数 role_id。 */
-    "role_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_add_message_reaction: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 路径参数 message_id。 */
-    "message_id": string;
-    /** 路径参数 emoji_type。 */
-    "emoji_type": string;
-    /** 路径参数 emoji_id。 */
-    "emoji_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_add_pin: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 路径参数 message_id。 */
-    "message_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_approve_group_join_request: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 群聊场景，固定 group。 */
-    "scope"?: string;
-    /** 路径参数 target。 */
-    "target": string;
-    /** 路径参数 member_openid。 */
-    "member_openid": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_complete_media_image: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_control_audio: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_create_api_permission_demand: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 guild_id。 */
-    "guild_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_create_channel: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 guild_id。 */
-    "guild_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_create_channel_announce: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_create_direct_message: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_create_guild_announce: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 guild_id。 */
-    "guild_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_create_guild_role: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 guild_id。 */
-    "guild_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_create_join_approval_strategy: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_create_panel: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_create_schedule: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_create_thread: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_delete_channel: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_delete_channel_announce: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 路径参数 message_id。 */
-    "message_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_delete_guild_announce: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 guild_id。 */
-    "guild_id": string;
-    /** 路径参数 message_id。 */
-    "message_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_delete_guild_member: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 guild_id。 */
-    "guild_id": string;
-    /** 路径参数 user_id。 */
-    "user_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_delete_guild_member_role: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 guild_id。 */
-    "guild_id": string;
-    /** 路径参数 user_id。 */
-    "user_id": string;
-    /** 路径参数 role_id。 */
-    "role_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_delete_guild_role: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 guild_id。 */
-    "guild_id": string;
-    /** 路径参数 role_id。 */
-    "role_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_delete_join_approval_strategy: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 strategy_id。 */
-    "strategy_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_delete_media_image: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 image_id。 */
-    "image_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_delete_message_reaction: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 路径参数 message_id。 */
-    "message_id": string;
-    /** 路径参数 emoji_type。 */
-    "emoji_type": string;
-    /** 路径参数 emoji_id。 */
-    "emoji_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_delete_panel: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 panel_id。 */
-    "panel_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_delete_pin: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 路径参数 message_id。 */
-    "message_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_delete_schedule: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 路径参数 schedule_id。 */
-    "schedule_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_delete_thread: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 路径参数 thread_id。 */
-    "thread_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_execute_join_approval_strategy: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 strategy_id。 */
-    "strategy_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_finish_media_upload: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 媒体场景：group 或 c2c。 */
-    "scope": string;
-    /** 路径参数 target。 */
-    "target": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_generate_url_link: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_channel: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_channel_message: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 路径参数 message_id。 */
-    "message_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_channel_online_nums: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_channel_permissions: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 路径参数 user_id。 */
-    "user_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_channel_role_permissions: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 路径参数 role_id。 */
-    "role_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_channel_voice_members: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_gateway: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_gateway_bot: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_group_announces: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 群聊场景，固定 group。 */
-    "scope"?: string;
-    /** 路径参数 target。 */
-    "target": string;
-    /** 查询参数 cursor。 */
-    "cursor"?: string;
-    /** 查询参数 limit。 */
-    "limit"?: number;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_group_bot_state: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 群聊场景，固定 group。 */
-    "scope"?: string;
-    /** 路径参数 target。 */
-    "target": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_group_info: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 群聊场景，固定 group。 */
-    "scope"?: string;
-    /** 路径参数 target。 */
-    "target": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_group_join_requests: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 群聊场景，固定 group。 */
-    "scope"?: string;
-    /** 路径参数 target。 */
-    "target": string;
-    /** 查询参数 cursor。 */
-    "cursor"?: string;
-    /** 查询参数 limit。 */
-    "limit"?: number;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_group_member: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 群聊场景，固定 group。 */
-    "scope"?: string;
-    /** 路径参数 target。 */
-    "target": string;
-    /** 路径参数 member_openid。 */
-    "member_openid": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_group_member_blacklist: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 群聊场景，固定 group。 */
-    "scope"?: string;
-    /** 路径参数 target。 */
-    "target": string;
-    /** 查询参数 cursor。 */
-    "cursor"?: string;
-    /** 查询参数 limit。 */
-    "limit"?: number;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_group_members: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 群聊场景，固定 group。 */
-    "scope"?: string;
-    /** 路径参数 target。 */
-    "target": string;
-    /** 查询参数 cursor。 */
-    "cursor"?: string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_group_mute: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 群聊场景，固定 group。 */
-    "scope"?: string;
-    /** 路径参数 target。 */
-    "target": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_guild: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 guild_id。 */
-    "guild_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_guild_api_permissions: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 guild_id。 */
-    "guild_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_guild_member: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 guild_id。 */
-    "guild_id": string;
-    /** 路径参数 user_id。 */
-    "user_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_guild_members: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 guild_id。 */
-    "guild_id": string;
-    /** 查询参数 after。 */
-    "after"?: string;
-    /** 查询参数 limit。 */
-    "limit"?: number;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_guild_message_setting: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 guild_id。 */
-    "guild_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_guild_role_members: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 guild_id。 */
-    "guild_id": string;
-    /** 路径参数 role_id。 */
-    "role_id": string;
-    /** 查询参数 start_index。 */
-    "start_index"?: string;
-    /** 查询参数 limit。 */
-    "limit"?: number;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_guild_roles: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 guild_id。 */
-    "guild_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_guilds: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 查询参数 before。 */
-    "before"?: string;
-    /** 查询参数 after。 */
-    "after"?: string;
-    /** 查询参数 limit。 */
-    "limit"?: number;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_join_approval_strategies: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 查询参数 cursor。 */
-    "cursor"?: string;
-    /** 查询参数 limit。 */
-    "limit"?: number;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_media_images: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 查询参数 cursor。 */
-    "cursor"?: string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_menu: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_message_reaction_users: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 路径参数 message_id。 */
-    "message_id": string;
-    /** 路径参数 emoji_type。 */
-    "emoji_type": string;
-    /** 路径参数 emoji_id。 */
-    "emoji_id": string;
-    /** 查询参数 cookie。 */
-    "cookie"?: string;
-    /** 查询参数 limit。 */
-    "limit"?: number;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_panel: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 panel_id。 */
-    "panel_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_panels: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 查询参数 scope。 */
-    "scope"?: string;
-    /** 查询参数 cursor。 */
-    "cursor"?: string;
-    /** 查询参数 limit。 */
-    "limit"?: number;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_pins: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_schedule: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 路径参数 schedule_id。 */
-    "schedule_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_schedules: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 查询参数 since。 */
-    "since"?: number;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_thread: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 路径参数 thread_id。 */
-    "thread_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_threads: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_get_user_info: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 user_openid。 */
-    "user_openid": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_join_mic: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_leave_mic: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_mute_guild: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 guild_id。 */
-    "guild_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_mute_guild_member: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 guild_id。 */
-    "guild_id": string;
-    /** 路径参数 user_id。 */
-    "user_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_prepare_media_image: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_prepare_media_upload: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 媒体场景：group 或 c2c。 */
-    "scope": string;
-    /** 路径参数 target。 */
-    "target": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_remove_group_members: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 群聊场景，固定 group。 */
-    "scope"?: string;
-    /** 路径参数 target。 */
-    "target": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_set_channel_permissions: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 路径参数 user_id。 */
-    "user_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_set_channel_role_permissions: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 路径参数 role_id。 */
-    "role_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_set_group_mute: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 群聊场景，固定 group。 */
-    "scope"?: string;
-    /** 路径参数 target。 */
-    "target": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_set_menu: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_set_panel_target: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 panel_id。 */
-    "panel_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_update_channel: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_update_channel_message: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 路径参数 message_id。 */
-    "message_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_update_group_member_blacklist: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 群聊场景，固定 group。 */
-    "scope"?: string;
-    /** 路径参数 target。 */
-    "target": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_update_guild_role: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 guild_id。 */
-    "guild_id": string;
-    /** 路径参数 role_id。 */
-    "role_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_update_join_approval_strategy: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 strategy_id。 */
-    "strategy_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_update_join_approval_whitelist: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 strategy_id。 */
-    "strategy_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_update_panel: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 panel_id。 */
-    "panel_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  ob_update_schedule: {
-    /** 官方机器人 AppID（数字）。 */
-    "self_id": number;
-    /** 路径参数 channel_id。 */
-    "channel_id": string;
-    /** 路径参数 schedule_id。 */
-    "schedule_id": string;
-    /** 官方接口 JSON 请求体对象。 */
-    "payload"?: Record<string, unknown>;
-    /** 可选字符串形式 AppID（与 self_id 二选一）。 */
-    "app_id"?: string;
-  };
-  // END OFFICIAL BOT ACTIONS
 }
 export type ActionName = keyof ActionParams;
-export interface SecurityAccessTokenResult { token: string; /** Linux 3.2.34: unsigned decimal string; legacy Android/Linux: number. Do not coerce to Number. */ expiresAt: number | string }
+export interface SecurityAccessTokenResult { token: string; /** Android / Linux 3.2.32: number; unsigned decimal string on string-expiry protocols. Do not coerce to Number. */ expiresAt: number | string }
 export interface LoginVerificationFailure { code: number; message: string; next: "failed" }
 export type SecurityAccessTokenResponse = SecurityAccessTokenResult | LoginVerificationFailure;
 export type SecurityAccessTokenParams = ActionParams["open_account_security_access"] & { type: "getToken" };

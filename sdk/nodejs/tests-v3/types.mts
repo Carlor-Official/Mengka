@@ -46,7 +46,9 @@ const receive = (event: FrameworkEvent) => {
   if (event.post_type === 'group_message') { void api.reply(event, 'ok') }
 }
 void api.ob_get_group_announces({ self_id: 102000001, scope: 'group', target: 'GRP_1' })
+void api.ob_get_group_announces({ app_id: '102000001', scope: 'group', target: 'GRP_1' })
 void api.ob_send_message({ self_id: 102000001, scope: 'group', target: 'GRP_1', payload: { content: 'hi', msg_type: 0 } })
+void api.ob_send_message({ app_id: '102000001', scope: 'group', target: 'GRP_1', payload: { content: 'hi', msg_type: 0 } })
 api.on('event', receive)
 const routes = new PluginRouter(api, 'demo', { ackTimeoutMs: 1500 })
 routes.command('/ping', async (event) => {

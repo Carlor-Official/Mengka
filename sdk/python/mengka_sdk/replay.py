@@ -24,7 +24,7 @@ def _event(sample):
             or not isinstance(text, str) or not text.strip() or len(text.encode()) > 8192):
         raise ValueError("Invalid replay case")
     platform = "official_bot" if protocol in (9, 10) else "linux" if protocol == 2 else "android"
-    if protocol not in (0, 1, 2, 3, 4, 7, 8, 9, 10) or (
+    if protocol not in (0, 1, 2, 7, 8, 9, 10) or (
             scope == "temp" if platform == "official_bot" else scope in ("channel", "direct")):
         raise ValueError("Unsupported replay scope or protocol")
     event = dict(post_type={"group": "group_message", "temp": "group_temp_message"}.get(scope, "friend_message"),

@@ -60,7 +60,7 @@ class ReplayPackage(unittest.TestCase):
 
 class Replay(unittest.IsolatedAsyncioTestCase):
     async def test_protocol_and_removed_action(self):
-        for pid, scope in [(0, "channel"), (9, "temp"), (2, "direct")]:
+        for pid, scope in [(0, "channel"), (9, "temp"), (2, "direct"), (3, "group"), (4, "group")]:
             with self.assertRaises(ValueError):
                 await replay(register, dict(protocol_id=pid, scope=scope, text="签到"))
 

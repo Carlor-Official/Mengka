@@ -12,7 +12,7 @@ function eventFor({ text, scope, protocol_id: protocol = 9 }) {
   if (!['group', 'temp', 'channel', 'direct', 'c2c'].includes(scope) || !Number.isInteger(protocol) ||
       typeof text !== 'string' || !text.trim() || Buffer.byteLength(text) > 8192) throw new Error('Invalid replay case')
   const platform = [9, 10].includes(protocol) ? 'official_bot' : protocol === 2 ? 'linux' : 'android'
-  if (![0,1,2,3,4,7,8,9,10].includes(protocol) ||
+  if (![0, 1, 2, 7, 8, 9, 10].includes(protocol) ||
       (platform === 'official_bot' ? scope === 'temp' : ['channel','direct'].includes(scope))) throw new Error('Unsupported replay scope or protocol')
   const event = {
     post_type: scope === 'temp' ? 'group_temp_message' : scope === 'group' ? 'group_message' : 'friend_message',

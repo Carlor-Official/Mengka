@@ -208,14 +208,12 @@ def build_reply_call(
             "message": segments,
         }
     if post_type == "group_temp_message":
-        sender = event.get("sender") or {}
-        return "send_group_temp_msg", {
-            "self_id": event["self_id"],
-            "protocol_id": event["protocol_id"],
-            "group_id": event["group_id"],
-            "user_id": sender.get("user_id", event.get("user_id")),
-            "message": segments,
-        }
+        raise SDKError(
+            "群临时会话主动回复接口已停用，请改用群聊或好友私聊消息",
+            code="API_REMOVED",
+            status="removed",
+            action="send_group_temp_msg",
+        )
     if post_type == "friend_message":
         sender = event.get("sender") or {}
         return "send_friend_msg", {

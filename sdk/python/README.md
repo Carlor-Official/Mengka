@@ -1,6 +1,6 @@
 # Mengka 统一 Python SDK (`mengka-sdk` v3.3.4)
 
-## Mengka v3.7.2 接入说明
+## Mengka v3.8.1 接入说明
 
 SDK v3.3.4 沿用插件协议 v3.1，现有插件无需修改连接方式或事件处理代码。
 

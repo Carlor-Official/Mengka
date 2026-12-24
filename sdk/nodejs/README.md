@@ -1,6 +1,6 @@
 # Mengka Node.js SDK v3.3.4
 
-## Mengka v3.7.2 接入说明
+## Mengka v3.8.1 接入说明
 
 SDK v3.3.4 沿用插件协议 v3.1，现有插件无需修改连接方式或事件处理代码。
 
@@ -83,7 +83,7 @@ api.close()
 
 所有 API 使用对象参数：`api.action_name(params, options)` 或 `api.call(action, params, options)`。账号接口按 `self_id` 和 `protocol_id` 定位；协议 ID 0 有效，须读取框架实际返回的 ID。设备指纹由框架自动生成和维护，`add_account` 与 `update_account` 不再传入 `device_profile_id`，也不再提供 `create_device_profile`、`get_device_profile_list`。旧位置参数、`client_type`、`forProtocol` 不再支持。
 
-SDK 保留普通 API 和仅托管 IPC 可用的账号委托 API 方法及参数类型，已移除的方法会在发送请求前返回 `API_REMOVED`。接口参数类型见 `contracts.d.ts`；返回值保持框架原样，具体字段请查 [API 文档](https://mengka.net/nt/api/)。账号范围、权益、等级及文件权限由框架检查，SDK 不绕过检查。
+SDK 保留普通 API 和仅托管 IPC 可用的账号委托 API 方法及参数类型，已移除的方法会在发送请求前返回 `API_REMOVED`。接口参数类型见 `contracts.d.ts`；返回值保持框架原样，具体字段请查 [API 文档](https://mengka.net/api/)。账号范围、权益、等级及文件权限由框架检查，SDK 不绕过检查。
 
 QQ 宠物通过 `qqpet_operation` 调用文档中的 30 项业务操作，`catalog` 用于查询操作目录。其余宠物底层接口以及已移除的好友申请、群申请、群临时消息与文件上传接口不可调用。具名方法和 `call()` 遵守相同规则；错误包含 `code: 'API_REMOVED'`、`status: 'removed'`、`action` 和 `uncertain: false`。
 
@@ -163,7 +163,7 @@ await api.set_group_msg_reaction({
 })
 ```
 
-参数与返回值见 [NT 安全验证继续登录](https://mengka.net/nt/api/ntlogin_retry_security_verify.html)和[群消息表情回应](https://mengka.net/nt/api/set_group_msg_reaction.html)。
+参数与返回值见 [NT 安全验证继续登录](https://mengka.net/api/ntlogin_retry_security_verify.html)和[群消息表情回应](https://mengka.net/api/set_group_msg_reaction.html)。
 
 ## 获取好友会员信息
 
@@ -233,7 +233,7 @@ async function loginFarm(api, selfId, protocolId, loginWithCode) {
 }
 ```
 
-参数、适用协议和错误说明见 [QQ 农场登录码](https://mengka.net/nt/api/get_qq_classic_farm_code.html)。
+参数、适用协议和错误说明见 [QQ 农场登录码](https://mengka.net/api/get_qq_classic_farm_code.html)。
 ## 错误与重试
 
 ```js

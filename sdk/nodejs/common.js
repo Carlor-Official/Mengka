@@ -96,7 +96,12 @@ export function createReplyHelper(call) {
       return call('send_group_msg', { self_id: event.self_id, protocol_id: event.protocol_id, group_id: event.group_id, message: segments }, options)
     }
     if (event.post_type === 'group_temp_message') {
-      return call('send_group_temp_msg', { self_id: event.self_id, protocol_id: event.protocol_id, group_id: event.group_id, user_id: event.sender?.user_id ?? event.user_id, message: segments }, options)
+      throw new SDKError('群临时会话主动回复接口已停用，请改用群聊或好友私聊消息', {
+        code: 'API_REMOVED',
+        status: 'removed',
+        action: 'send_group_temp_msg',
+        uncertain: false,
+      })
     }
     if (event.post_type === 'friend_message') {
       return call('send_friend_msg', { self_id: event.self_id, protocol_id: event.protocol_id, user_id: event.sender?.user_id ?? event.user_id, message: segments }, options)

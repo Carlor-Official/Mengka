@@ -35,6 +35,12 @@ class Helpers(unittest.IsolatedAsyncioTestCase):
                                   protocol_id=0, sender=dict(user_id=456)), "pong")
         self.assertEqual(self.calls, [dict(action="send_friend_msg", self_id=123, protocol_id=0, user_id=456,
                                            message=[dict(type="text", data=dict(text="pong"))])])
+        with self.assertRaises(SDKError) as err:
+            await self.api.reply(dict(post_type="group_temp_message", platform="android", self_id=123,
+                                      protocol_id=0, group_id=789, sender=dict(user_id=456)), "pong")
+        self.assertEqual(err.exception.code, "API_REMOVED")
+        self.assertIn("群临时会话主动回复接口已停用", str(err.exception))
+        self.assertEqual(len(self.calls), 1)
 
     async def test_ordered_stream_and_reply(self):
         async def parts():
