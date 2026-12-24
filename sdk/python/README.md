@@ -214,4 +214,4 @@ print(info["level"], info["active_days"])
 # }, timeout=900)
 ```
 
-[执行等级任务](https://mengka.net/api/execute_level_tasks.html)仅适用于 Android。省略 `mode` 或传入 `"first"` 表示首次执行，`"makeup"` 会检查当天进度并跳过已完成的任务。若请求超时，请先用 `get_level_tasks` 核对进度，避免直接重试。
+[执行等级任务](https://mengka.net/api/execute_level_tasks.html)仅适用于 Android。省略 `mode` 或传入 `"first"` 表示首次执行，`"makeup"` 会检查当天进度并跳过常规已完成的任务（显式执行 `电脑QQ在线` 时仍会尝试恢复同 QQ 的离线 Linux 实例上线）。若请求超时，请先用 `get_level_tasks` 核对进度，避免直接重试。

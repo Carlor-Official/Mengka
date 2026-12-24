@@ -91,7 +91,7 @@ QQ 宠物通过 `qqpet_operation` 调用文档中的 30 项业务操作，`catal
 
 自身扫码登录与第三方扫码授权分别校验。支持此规则的框架中，`get_login_qr`、`query_login_qr`、登录安全验证二维码及 `login_account` 的 Linux 无密码扫码分支，Free 禁止调用，Plus / Pro 不设 QQ 等级前置条件，仍须通过 VM 实时权益检查。`scan_qr` 和 `auth_qr` 属于第三方扫码授权，适用上面的等级门槛。账号页正常登录及其他安全校验保持原有规则。
 
-`login_account` 对 Linux 账号使用已保存的密码登录；未保存密码而转为获取登录二维码时，遵守上述自身扫码登录权益。常规密码登录及框架管理员账号页的正常扫码流程保持各自原有规则。
+`login_account` 对离线 Linux 账号若检测到本地已有会话缓存，会优先自动尝试 `cache_login` 免扫码恢复上线；无可用缓存时才会按账号配置继续（已保存密码走 NT 密码登录，未保存密码则转为获取登录二维码，扫码分支遵守上述自身扫码登录权益）。常规密码登录及框架管理员账号页的正常扫码流程保持各自原有规则。
 
 ## 反向 WebSocket
 
@@ -137,7 +137,7 @@ plugin.logger.info('账号列表', accounts)
 
 框架通过 `MENGKA_PLUGIN_CONNECTION_FILE` 传入插件实例和数据目录。SDK 将握手中的实例标识与该文件核对。stdout 专用于 IPC JSON 行协议，日志请使用 `plugin.logger`（stderr）。当前协议只有握手、事件与请求结果，没有旧 SDK 的配置快照热更或 activate/stop 控制帧。进程停止以管道关闭为准。
 
-Linux 框架的 IPC 导入仍需要 Docker，先检查并准备环境，再按 Docker Engine 的目标架构打包 `linux/amd64` 或 `linux/arm64` 可执行入口与运行依赖。自 3.0.7 起，Windows 框架直接运行 Windows amd64 PE 可执行入口（通常是 `.exe`），不需要 Docker。Windows 原生插件使用框架运行账号的权限，不具备同等容器文件系统隔离，只导入可信插件。源码 SDK 不包含 Node 可执行程序，不能直接以 `.js` 文件作为入口，也不能依赖宿主机的 Node。业务数据统一写入 `plugin.dataPath`；Linux 容器使用持久化 `/data` 和只读 `/plugin`，Windows 使用框架分配的实际目录。外部 HTTP / WebSocket 接入不需要 Docker；参见 [插件导入文档](https://mengka.net/nt/reference/managed-plugins.html)。
+Linux 框架的 IPC 导入仍需要 Docker，先检查并准备环境，再按 Docker Engine 的目标架构打包 `linux/amd64` 或 `linux/arm64` 可执行入口与运行依赖。自 3.0.7 起，Windows 框架直接运行 Windows amd64 PE 可执行入口（通常是 `.exe`），不需要 Docker。Windows 原生插件使用框架运行账号的权限，不具备同等容器文件系统隔离，只导入可信插件。源码 SDK 不包含 Node 可执行程序，不能直接以 `.js` 文件作为入口，也不能依赖宿主机的 Node。业务数据统一写入 `plugin.dataPath`；Linux 容器使用持久化 `/data` 和只读 `/plugin`，Windows 使用框架分配的实际目录。外部 HTTP / WebSocket 接入不需要 Docker；参见 [插件导入文档](https://mengka.net/reference/managed-plugins.html)。
 
 ## 事件
 
@@ -216,7 +216,7 @@ console.log(info.level, info.active_days)
 // }, { timeoutMs: 900_000 })
 ```
 
-[执行等级任务](https://mengka.net/api/execute_level_tasks.html)仅适用于 Android。省略 `mode` 或传入 `"first"` 表示首次执行，`"makeup"` 会检查当天进度并跳过已完成的任务。若请求超时，请先用 `get_level_tasks` 核对进度，避免直接重试。
+[执行等级任务](https://mengka.net/api/execute_level_tasks.html)仅适用于 Android。省略 `mode` 或传入 `"first"` 表示首次执行，`"makeup"` 会检查当天进度并跳过常规已完成的任务（显式执行 `电脑QQ在线` 时仍会尝试恢复同 QQ 的离线 Linux 实例上线）。若请求超时，请先用 `get_level_tasks` 核对进度，避免直接重试。
 
 ## QQ 农场登录码
 
@@ -254,7 +254,7 @@ Node.js 和 Python SDK 共享 380 项动作契约，含 95 项 `ob_*` 官方机�
 
 - 协议 ID：`protocol_id: 9`（官方机器人 WebSocket）、`protocol_id: 10`（官方机器人 Webhook），`self_id` 为官方机器人 AppID。
 - 新增事件权限：`official_interaction`（按钮/互动回调 `INTERACTION_CREATE`）与 `official_guild`（频道/子频道/成员/表态/论坛事件）；群聊与单聊消息继续复用 `group_message` / `friend_message`。
-- `await api.reply(event, '收到！')` 自动选择动作。官方机器人调用 `ob_send_message`，群聊和单聊回复附带 `msg_id` 和递增的 `msg_seq`。Android / Linux 账号使用 `send_group_msg`、`send_friend_msg` 或 `send_group_temp_msg`。
+- `await api.reply(event, '收到！')` 自动选择动作。官方机器人调用 `ob_send_message`，群聊和单聊回复附带 `msg_id` 和递增的 `msg_seq`。Android / Linux 账号使用 `send_group_msg` 或 `send_friend_msg`。
 - 错误透传：调用 `ob_*` 动作遇到腾讯官方 API 拒绝时，`SDKError.officialResponse` 完整保留腾讯原始错误码、`trace_id` 及返回体。
 
 下载 [SDK 3.3.4 插件开发与 AI 速查指南](https://mengka.net/downloads/mengka-sdk-3.3.4.md)，或对照 [QQbot 流式接口示例](https://mengka.net/api/ob_send_stream_message.html)。

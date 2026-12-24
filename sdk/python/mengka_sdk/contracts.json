@@ -970,7 +970,7 @@
         "type": "string",
         "typeLabel": "`string`",
         "required": false,
-        "description": "省略或传 first 为首次执行，传 makeup 为补挂。补挂先核对今日进度，已完成的任务不重复执行。"
+        "description": "省略或传 first 为首次执行，传 makeup 为补挂。补挂先核对今日进度，常规已完成任务不重复执行；显式传入 `电脑QQ在线` 时即使当日已完成仍会尝试恢复同 QQ 的 Linux 实例上线。"
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
@@ -1504,7 +1504,7 @@
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "get_friend_msg_history": {
-    "description": "从 QQ 服务器读取指定好友的一日漫游消息。该接口使用 Android QQ 的 `MessageSvc.PbGetOneDayRoamMsg`，返回结构与实时好友消息一致。",
+    "description": "从 QQ 服务器读取指定好友的一日漫游消息，返回结构与实时好友消息一致。",
     "params": [
       {
         "name": "self_id",
@@ -1549,7 +1549,7 @@
         "description": "是否反向排序，默认 false"
       }
     ],
-    "applicableProtocols": "Android（手机 / 平板）；Linux QQ 支持情况待核验。"
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "get_friend_requests": {
     "description": "获取当前账号的好友申请。",
@@ -2034,7 +2034,7 @@
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "get_group_msg_history": {
-    "description": "从 QQ 服务器读取指定群聊的历史消息。该接口使用 Android QQ 的 `MessageSvc.PbGetGroupMsg`，返回的 `message_id` 可以继续用于 `get_msg`、撤回、转发和标记已读。",
+    "description": "从 QQ 服务器读取指定群聊的历史消息，返回的 `message_id` 可以继续用于 `get_msg`、撤回、转发和标记已读。",
     "params": [
       {
         "name": "self_id",
@@ -3563,7 +3563,7 @@
     "applicableProtocols": "Android / Linux QQ。"
   },
   "login_account": {
-    "description": "使用账号已保存的密码登录；Linux 未设置密码时获取登录二维码。",
+    "description": "启动指定账号实例的登录流程；离线 Linux 账号存在会话缓存时优先尝试缓存续期登录，未命中缓存且未设置密码时获取登录二维码。",
     "params": [
       {
         "name": "self_id",
@@ -9320,7 +9320,7 @@
         "description": "目标群号"
       }
     ],
-    "applicableProtocols": "Android（手机 / 平板）；Linux QQ 支持情况待核验。"
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "submit_identity_captcha": {
     "description": "提交身份验证的腾讯验证码结果。",
