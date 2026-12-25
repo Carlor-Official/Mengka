@@ -162,6 +162,7 @@ Python SDK **v3.3.4**（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托�
 ## 数据与更新
 
 - 运行数据保存在安装目录中的 `data`，更新前请备份数据与插件目录。
+- [v3.8.2](./release-notes/release-notes-v3.8.2.md) 将部署迁移默认改为一步直迁（免原框架二次确认）并支持原实例离线自动放行，优化重装遗失迁移码的 Discord 自助恢复与 QIMEI 多级高可用中转链路，并修复初始化向导迁移失败后切回注册卡仍提示输入迁移码的问题。
 - [v3.8.1](./release-notes/release-notes-v3.8.1.md) 将 Linux `PC` 协议回退至长连接更稳定的 `3.2.32`（Android 保持 `9.3.95`），重构管理台与桌面端全套表单交互组件，并修复通过 API / 等级任务补挂登录 Linux、Linux QQ 空间与 `get_skey`、Android 在线状态查询及离线迁移账号查询等问题。
 - [v3.8.0](./release-notes/release-notes-v3.8.0.md) 将 Android 协议全量升级至 `9.3.95`（旧版 `9.3.75` 与 `9.3.90` 下线），支持未绑定设备指纹的账号在点击「登录」时自动生成并绑定专属设备指纹。
 - [v3.7.3](./release-notes/release-notes-v3.7.3.md) 修复了部分红包详情查询成功后金额和份数仍显示为 0 的问题。已有插件无需修改 `get_red_packet_info` 的调用方式。
