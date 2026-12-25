@@ -48,7 +48,7 @@ Mengka 是一套跨平台 QQ 机器人框架，整合 QQ 官方机器人 API v2�
 | 插件市场与扩展 | 内置插件市场（打通 GitHub / Gitee / Discord 三大来源，一键校验安装 IPC 托管插件、独立服务接入指引、`/releases` 最新版定时刷新与开发者自助投稿），支持 HTTP、正反向 WebSocket 与托管 IPC（统一协议 v3.1） |
 | 桌面端与 WebUI | Windows 原生无边框桌面客户端（`Mengka-Desktop.exe` 系统托盘常驻）、浏览器管理后台、移动端适配与在线 API 调试 |
 
-具体接口的协议支持范围与调用条件见 [API 文档（377 项公开目录条目）](https://mengka.net/api/)。
+具体接口的协议支持范围与调用条件见 [API 文档（381 项公开目录条目）](https://mengka.net/api/)。
 
 ## 平台支持
 
@@ -149,19 +149,21 @@ Node.js 和 Python SDK **v3.3.4** 均适用于插件协议 v3.1，支持[流式�
 
 ### Node.js SDK（统一协议 v3.1）
 
-Node.js SDK **v3.3.4** 支持 HTTP、正向与反向 WebSocket、托管 IPC，包含 **380 项** 动作契约（含 377 项公开目录条目和 3 项托管委托动作）及 TypeScript 类型定义。已移除的动作保留兼容提示。
+Node.js SDK **v3.3.4** 支持 HTTP、正向与反向 WebSocket、托管 IPC，包含 **384 项** 动作契约（含 381 项公开目录条目和 3 项托管委托动作）及 TypeScript 类型定义。已移除的动作保留兼容提示。
 
 下载 [v3.3.4 正式版 Node.js SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-nt-node-sdk.zip.sha256)，或查看 [源码与安装说明](./sdk/nodejs/)。详细文档见 [Node.js SDK 文档](https://mengka.net/development/nodejs-sdk.html)（需要 Node.js 22+）。
 
 ### Python SDK（统一协议 v3.1）
 
-Python SDK **v3.3.4**（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托管 IPC，与 Node.js SDK 共享同一套 380 项 v3.1 统一契约。
+Python SDK **v3.3.4**（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托管 IPC，与 Node.js SDK 共享同一套 384 项 v3.1 统一契约。
 
 下载 [v3.3.4 正式版 Python SDK ZIP](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip) 与 [SHA256 校验文件](https://github.com/Carlor-Official/Mengka/raw/refs/heads/main/sdk/releases/mengka-python-sdk.zip.sha256)，或查看 [源码与安装说明](./sdk/python/)。详细文档见 [Python SDK 文档](https://mengka.net/development/python-sdk.html)（需要 Python 3.10+）。
 
 ## 数据与更新
 
 - 运行数据保存在安装目录中的 `data`，更新前请备份数据与插件目录。
+- [v3.8.4](./release-notes/release-notes-v3.8.4.md) 新增 `set_group_invite`、`set_group_apply`、`set_friend_apply`、`set_filtered_friend_apply` 统一申请与邀请多状态控制 API，优化 `get_red_packet_info` 未拆封统计字段按需返回与 `get_farm_friends` 暂停维护提示，并修复同一实例多 Linux `3.2.32` 账号签名受限及 `get_qq_classic_farm_code` 等级门槛豁免问题。
+- [v3.8.3](./release-notes/release-notes-v3.8.3.md) 升级了云端协议签名与账号身份绑定校验、等级加速与会员任务云端协同链路，并修复部分低等级账号在 Linux `3.2.32` 与登录握手阶段偶发签名受限的问题。
 - [v3.8.2](./release-notes/release-notes-v3.8.2.md) 将部署迁移默认改为一步直迁（免原框架二次确认）并支持原实例离线自动放行，优化重装遗失迁移码的 Discord 自助恢复与 QIMEI 多级高可用中转链路，并修复初始化向导迁移失败后切回注册卡仍提示输入迁移码的问题。
 - [v3.8.1](./release-notes/release-notes-v3.8.1.md) 将 Linux `PC` 协议回退至长连接更稳定的 `3.2.32`（Android 保持 `9.3.95`），重构管理台与桌面端全套表单交互组件，并修复通过 API / 等级任务补挂登录 Linux、Linux QQ 空间与 `get_skey`、Android 在线状态查询及离线迁移账号查询等问题。
 - [v3.8.0](./release-notes/release-notes-v3.8.0.md) 将 Android 协议全量升级至 `9.3.95`（旧版 `9.3.75` 与 `9.3.90` 下线），支持未绑定设备指纹的账号在点击「登录」时自动生成并绑定专属设备指纹。

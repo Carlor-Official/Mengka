@@ -250,7 +250,7 @@ try {
 
 ## 官方机器人协议（统一协议 v3.1）
 
-Node.js 和 Python SDK 共享 380 项动作契约，含 95 项 `ob_*` 官方机器人动作，覆盖至 QQ 官方机器人 API v2 `v1.55.0`。
+Node.js 和 Python SDK 共享 384 项动作契约，含 95 项 `ob_*` 官方机器人动作，覆盖至 QQ 官方机器人 API v2 `v1.55.0`。
 
 - 协议 ID：`protocol_id: 9`（官方机器人 WebSocket）、`protocol_id: 10`（官方机器人 Webhook），`self_id` 为官方机器人 AppID。
 - 新增事件权限：`official_interaction`（按钮/互动回调 `INTERACTION_CREATE`）与 `official_guild`（频道/子频道/成员/表态/论坛事件）；群聊与单聊消息继续复用 `group_message` / `friend_message`。

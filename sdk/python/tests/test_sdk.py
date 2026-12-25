@@ -57,10 +57,10 @@ class _PipeStream:
 
 class TestUnifiedPythonSDK(unittest.TestCase):
     def test_contract_parity_with_node_sdk(self):
-        self.assertEqual(len(API_ACTIONS), 380)
+        self.assertEqual(len(API_ACTIONS), 384)
         self.assertIn("get_friend_vip_info", API_ACTIONS)
         self.assertIn("get_qq_level_active_days", API_ACTIONS)
-        for act in ("ob_send_message", "ob_send_stream_message", "ob_get_group_announces", "ob_ack_interaction", "send_group_msg", "get_bot_list", "draw_group_lucky_word", "draw_friend_lucky_word", "set_qzone_custom_praise", "set_friend_not_disturb", "set_group_msg_mask", "get_account_auto_login", "set_account_auto_login"):
+        for act in ("ob_send_message", "ob_send_stream_message", "ob_get_group_announces", "ob_ack_interaction", "send_group_msg", "get_bot_list", "draw_group_lucky_word", "draw_friend_lucky_word", "set_qzone_custom_praise", "set_friend_not_disturb", "set_group_msg_mask", "get_account_auto_login", "set_account_auto_login", "set_group_invite", "set_group_apply", "set_friend_apply", "set_filtered_friend_apply"):
             self.assertIn(act, API_ACTIONS)
         self.assertIn("official_interaction", EVENT_PERMISSIONS)
         self.assertIn("official_guild", EVENT_PERMISSIONS)

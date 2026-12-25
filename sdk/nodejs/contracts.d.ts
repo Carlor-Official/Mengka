@@ -657,6 +657,8 @@ export interface ActionParams {
     "self_id": number;
     /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID */
     "protocol_id": number;
+    /** 默认 false 查询主收件箱；传 true 查询被系统过滤的群通知收件箱 */
+    "filtered"?: boolean;
   };
   get_group_video_url: {
     /** 当前框架内的 QQ 号，5–10 位整数。 */
@@ -2431,10 +2433,14 @@ export interface ActionParams {
     "protocol_id": number;
     /** 申请列表返回的请求键 */
     "request_key": string;
-    /** true 同意，false 拒绝 */
-    "approve": boolean;
+    /** true 同意，false 拒绝；与 action 二选一传入 */
+    "approve"?: boolean;
+    /** 处理动作："approve"（同意）或 "reject"（拒绝）；与 approve 二选一传入 */
+    "action"?: "approve" | "reject";
     /** 备注；允许清除时传空字符串 */
     "remark"?: string;
+    /** 拒绝时是否同时加入黑名单，默认 false（仅 Android 普通申请支持） */
+    "blacklist"?: boolean;
   };
   set_group_add_option: {
     /** 当前框架内的账号 QQ 号 */
@@ -3984,6 +3990,88 @@ export interface ActionParams {
     /** 自动登录策略："on"（开启）、"off"（关闭）、"inherit"（跟随框架全局自动登录设置）；未传 enable 时必填 */
     "mode"?: string;
   };
+  // BEGIN V384 ACTIONS
+  set_group_invite: {
+    /** 当前框架内的账号 QQ 号 */
+    "self_id": number;
+    /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID */
+    "protocol_id": number;
+    /** 目标群号 */
+    "group_id": number;
+    /** 群邀请系统通知中的消息序列号 */
+    "msg_seq": number;
+    /** 处理动作："approve"（同意）、"reject"（拒绝）或 "ignore"（忽略） */
+    "action": "approve" | "reject" | "ignore";
+    /** 拒绝理由，仅 action 为 "reject" 时生效 */
+    "reason"?: string;
+    /** 拒绝时是否同时不再接收该来源邀请，默认 false */
+    "block"?: boolean;
+    /** 是否为被过滤群系统通知收件箱中的记录，默认 false */
+    "filtered"?: boolean;
+  };
+  set_group_apply: {
+    /** 当前框架内的账号 QQ 号 */
+    "self_id": number;
+    /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID */
+    "protocol_id": number;
+    /** 目标群号 */
+    "group_id": number;
+    /** 群系统通知中的请求编号 */
+    "request_id": number;
+    /** 群系统通知中的请求类型 */
+    "request_type": number;
+    /** 处理动作："approve"（同意）、"reject"（拒绝）或 "ignore"（忽略） */
+    "action": "approve" | "reject" | "ignore";
+    /** 群系统通知中的附加值 */
+    "request_extra"?: number;
+    /** 拒绝理由，仅 action 为 "reject" 时生效 */
+    "reason"?: string;
+    /** 拒绝时是否不再接收此人后续加群申请，默认 false */
+    "block"?: boolean;
+    /** 是否为 get_group_system_notifications(filtered=true) 返回的过滤通知，默认 false */
+    "filtered"?: boolean;
+  };
+  set_friend_apply: {
+    /** 当前框架内的账号 QQ 号 */
+    "self_id": number;
+    /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID */
+    "protocol_id": number;
+    /** 申请人 QQ 号 */
+    "user_id": number;
+    /** 通知中的十进制请求 ID 字符串，避免大整数精度丢失 */
+    "request_id": string;
+    /** 原通知的 msg_type */
+    "msg_type": number;
+    /** 原通知的 request_type */
+    "request_type": number;
+    /** 处理动作："approve"（同意）或 "reject"（拒绝） */
+    "action": "approve" | "reject";
+    /** 原通知的来源 ID */
+    "source_id"?: number;
+    /** 原通知的子来源 ID */
+    "sub_source_id"?: number;
+    /** 原通知的群消息类型 */
+    "group_msg_type"?: number;
+    /** 通知所选动作的 Base64 action_info，原样传入 */
+    "action_info"?: string;
+    /** 同意时设置的好友备注 */
+    "remark"?: string;
+    /** 同意时归入的好友分组 ID */
+    "group_id"?: number;
+    /** 拒绝时是否同时加入黑名单，默认 false */
+    "blacklist"?: boolean;
+  };
+  set_filtered_friend_apply: {
+    /** 当前框架内的账号 QQ 号 */
+    "self_id": number;
+    /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID */
+    "protocol_id": number;
+    /** 过滤通知列表中的申请人 QQ 号 */
+    "user_id": number;
+    /** 处理动作："approve"（同意添加好友）或 "delete" / "ignore" / "reject"（删除忽略过滤通知） */
+    "action": "approve" | "delete" | "ignore" | "reject";
+  };
+  // END V384 ACTIONS
 }
 export type ActionName = keyof ActionParams;
 export interface SecurityAccessTokenResult { token: string; /** Android / Linux 3.2.32: number; unsigned decimal string on string-expiry protocols. Do not coerce to Number. */ expiresAt: number | string }

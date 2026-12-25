@@ -116,3 +116,11 @@ void api.get_account_auto_login({ self_id: 10001, protocol_id: 0 })
 void api.set_account_auto_login({ self_id: 10001, protocol_id: 0, enable: true })
 void api.set_account_auto_login({ self_id: 10001, protocol_id: 0, mode: 'inherit' })
 // END V361 TYPE TESTS
+
+// BEGIN V384 TYPE TESTS
+void api.set_group_invite({ self_id: 10001, protocol_id: 0, group_id: 20002, msg_seq: 1, action: 'reject', reason: '拒绝', block: true })
+void api.set_group_apply({ self_id: 10001, protocol_id: 0, group_id: 20002, request_id: 1, request_type: 1, action: 'ignore', filtered: true })
+void api.set_friend_apply({ self_id: 10001, protocol_id: 0, user_id: 30003, request_id: '123', msg_type: 1, request_type: 1, action: 'reject', blacklist: true })
+void api.set_filtered_friend_apply({ self_id: 10001, protocol_id: 0, user_id: 30003, action: 'delete' })
+void api.set_friend_request({ self_id: 10001, protocol_id: 0, request_key: 'k', action: 'reject', blacklist: true })
+// END V384 TYPE TESTS

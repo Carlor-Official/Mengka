@@ -63,7 +63,7 @@ test('NetEase music Ark preserves literal plus signs and existing URL escapes', 
   assert.equal(result.data.view, 'music')
 })
 test('all current actions have object helpers, zero IDs preserved and legacy selectors rejected', async () => {
-  assert.equal(API_ACTIONS.length, 380) // 377 public catalog entries and 3 managed IPC actions
+  assert.equal(API_ACTIONS.length, 384) // 381 public catalog entries and 3 managed IPC actions
   const api = new Session('ws'); api.ready = true
   api.sender = message => { assert.equal(message.params.protocol_id, 0); api.receive({ type: 'action_result', id: message.id, ok: true, data: message.params }) }
   for (const action of API_ACTIONS) assert.equal(typeof api[action], 'function')

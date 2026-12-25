@@ -2233,6 +2233,13 @@
         "typeLabel": "`integer`",
         "required": true,
         "description": "账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID"
+      },
+      {
+        "name": "filtered",
+        "type": "boolean",
+        "typeLabel": "`boolean`",
+        "required": false,
+        "description": "默认 false 查询主收件箱；传 true 查询被系统过滤的群通知收件箱"
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
@@ -8516,8 +8523,19 @@
         "name": "approve",
         "type": "boolean",
         "typeLabel": "`boolean`",
-        "required": true,
-        "description": "true 同意，false 拒绝"
+        "required": false,
+        "description": "true 同意，false 拒绝；与 action 二选一传入"
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "typeLabel": "`string`",
+        "required": false,
+        "description": "处理动作：\"approve\"（同意）或 \"reject\"（拒绝）；与 approve 二选一传入",
+        "options": [
+          "approve",
+          "reject"
+        ]
       },
       {
         "name": "remark",
@@ -8525,6 +8543,13 @@
         "typeLabel": "`string`",
         "required": false,
         "description": "备注；允许清除时传空字符串"
+      },
+      {
+        "name": "blacklist",
+        "type": "boolean",
+        "typeLabel": "`boolean`",
+        "required": false,
+        "description": "拒绝时是否同时加入黑名单，默认 false（仅 Android 普通申请支持）"
       }
     ],
     "applicableProtocols": "Android / Linux QQ。"
@@ -13127,5 +13152,301 @@
       }
     ],
     "applicableProtocols": "Android / Linux QQ / QQbot；账号在线或离线均可调用，仅作用于当前框架内的账号实例。"
+  },
+  "set_group_invite": {
+    "description": "统一处理收到的群聊邀请，支持同意（approve）、拒绝（reject）与忽略（ignore）三种状态。",
+    "params": [
+      {
+        "name": "self_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "当前框架内的账号 QQ 号"
+      },
+      {
+        "name": "protocol_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID"
+      },
+      {
+        "name": "group_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "目标群号"
+      },
+      {
+        "name": "msg_seq",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "群邀请系统通知中的消息序列号"
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "typeLabel": "`string`",
+        "required": true,
+        "description": "处理动作：\"approve\"（同意）、\"reject\"（拒绝）或 \"ignore\"（忽略）",
+        "options": [
+          "approve",
+          "reject",
+          "ignore"
+        ]
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "typeLabel": "`string`",
+        "required": false,
+        "description": "拒绝理由，仅 action 为 \"reject\" 时生效"
+      },
+      {
+        "name": "block",
+        "type": "boolean",
+        "typeLabel": "`boolean`",
+        "required": false,
+        "description": "拒绝时是否同时不再接收该来源邀请，默认 false"
+      },
+      {
+        "name": "filtered",
+        "type": "boolean",
+        "typeLabel": "`boolean`",
+        "required": false,
+        "description": "是否为被过滤群系统通知收件箱中的记录，默认 false"
+      }
+    ],
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
+  },
+  "set_group_apply": {
+    "description": "统一处理入群申请，支持同意（approve）、拒绝（reject）与忽略（ignore），并支持拉黑不再接收及过滤通知箱。",
+    "params": [
+      {
+        "name": "self_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "当前框架内的账号 QQ 号"
+      },
+      {
+        "name": "protocol_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID"
+      },
+      {
+        "name": "group_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "目标群号"
+      },
+      {
+        "name": "request_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "群系统通知中的请求编号"
+      },
+      {
+        "name": "request_type",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "群系统通知中的请求类型"
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "typeLabel": "`string`",
+        "required": true,
+        "description": "处理动作：\"approve\"（同意）、\"reject\"（拒绝）或 \"ignore\"（忽略）",
+        "options": [
+          "approve",
+          "reject",
+          "ignore"
+        ]
+      },
+      {
+        "name": "request_extra",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": false,
+        "description": "群系统通知中的附加值"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "typeLabel": "`string`",
+        "required": false,
+        "description": "拒绝理由，仅 action 为 \"reject\" 时生效"
+      },
+      {
+        "name": "block",
+        "type": "boolean",
+        "typeLabel": "`boolean`",
+        "required": false,
+        "description": "拒绝时是否不再接收此人后续加群申请，默认 false"
+      },
+      {
+        "name": "filtered",
+        "type": "boolean",
+        "typeLabel": "`boolean`",
+        "required": false,
+        "description": "是否为 get_group_system_notifications(filtered=true) 返回的过滤通知，默认 false"
+      }
+    ],
+    "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
+  },
+  "set_friend_apply": {
+    "description": "按好友系统通知上下文统一处理普通好友申请，支持同意（approve，可设备注与分组）和拒绝（reject，可选加入黑名单）。",
+    "params": [
+      {
+        "name": "self_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "当前框架内的账号 QQ 号"
+      },
+      {
+        "name": "protocol_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID"
+      },
+      {
+        "name": "user_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "申请人 QQ 号"
+      },
+      {
+        "name": "request_id",
+        "type": "string",
+        "typeLabel": "`string`",
+        "required": true,
+        "description": "通知中的十进制请求 ID 字符串，避免大整数精度丢失"
+      },
+      {
+        "name": "msg_type",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "原通知的 msg_type"
+      },
+      {
+        "name": "request_type",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "原通知的 request_type"
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "typeLabel": "`string`",
+        "required": true,
+        "description": "处理动作：\"approve\"（同意）或 \"reject\"（拒绝）",
+        "options": [
+          "approve",
+          "reject"
+        ]
+      },
+      {
+        "name": "source_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": false,
+        "description": "原通知的来源 ID"
+      },
+      {
+        "name": "sub_source_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": false,
+        "description": "原通知的子来源 ID"
+      },
+      {
+        "name": "group_msg_type",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": false,
+        "description": "原通知的群消息类型"
+      },
+      {
+        "name": "action_info",
+        "type": "string",
+        "typeLabel": "`string`",
+        "required": false,
+        "description": "通知所选动作的 Base64 action_info，原样传入"
+      },
+      {
+        "name": "remark",
+        "type": "string",
+        "typeLabel": "`string`",
+        "required": false,
+        "description": "同意时设置的好友备注"
+      },
+      {
+        "name": "group_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": false,
+        "description": "同意时归入的好友分组 ID"
+      },
+      {
+        "name": "blacklist",
+        "type": "boolean",
+        "typeLabel": "`boolean`",
+        "required": false,
+        "description": "拒绝时是否同时加入黑名单，默认 false"
+      }
+    ],
+    "applicableProtocols": "Android（手机 / 平板）；Linux QQ 推荐使用 set_friend_request 按 request_key 处理。"
+  },
+  "set_filtered_friend_apply": {
+    "description": "统一处理被系统折叠的过滤好友申请，支持同意添加（approve）或删除忽略（delete / ignore / reject）。",
+    "params": [
+      {
+        "name": "self_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "当前框架内的账号 QQ 号"
+      },
+      {
+        "name": "protocol_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID"
+      },
+      {
+        "name": "user_id",
+        "type": "number",
+        "typeLabel": "`integer`",
+        "required": true,
+        "description": "过滤通知列表中的申请人 QQ 号"
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "typeLabel": "`string`",
+        "required": true,
+        "description": "处理动作：\"approve\"（同意添加好友）或 \"delete\" / \"ignore\" / \"reject\"（删除忽略过滤通知）",
+        "options": [
+          "approve",
+          "delete",
+          "ignore",
+          "reject"
+        ]
+      }
+    ],
+    "applicableProtocols": "Android（手机 / 平板）；Linux QQ 可通过 get_friend_requests(doubt_only=true) 配合 set_friend_request 处理。"
   }
 }
