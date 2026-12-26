@@ -10339,7 +10339,7 @@ export const API_CONTRACTS = freeze({
         "type": "object",
         "typeLabel": "`object`",
         "required": true,
-        "description": "官方消息体 JSON（如 content、msg_type、msg_id、msg_seq、markdown、keyboard、media、card 等）。"
+        "description": "官方消息体 JSON（如 content、msg_type、msg_id、event_id、msg_seq、markdown、keyboard、media、card、suggest_prompt 等）。"
       }
     ],
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
@@ -10373,7 +10373,7 @@ export const API_CONTRACTS = freeze({
         "type": "object",
         "typeLabel": "`object`",
         "required": true,
-        "description": "官方流式分片参数（content_raw、index、input_state、msg_id、msg_seq、stream_msg_id 等）。"
+        "description": "官方流式分片参数（input_mode、content_type、content_raw、index、input_state、msg_id、msg_seq、stream_msg_id、suggest_prompt 等）。"
       }
     ],
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
@@ -10826,7 +10826,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_create_guild_announce": {
-    "description": "创建频道全局公告。",
+    "description": "创建频道全局公告（QQ 开放平台已下线频道全局公告接口，子频道公告仍可用，仅保留兼容透传）。",
     "params": [
       {
         "name": "self_id",
@@ -10920,7 +10920,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_create_schedule": {
-    "description": "创建频道日程。",
+    "description": "创建频道日程（QQ 开放平台已于 2026-12-23 下线频道日程接口，仅保留兼容透传）。",
     "params": [
       {
         "name": "self_id",
@@ -11021,7 +11021,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_delete_guild_announce": {
-    "description": "删除频道全局公告。",
+    "description": "删除频道全局公告（QQ 开放平台已下线频道全局公告接口，子频道公告仍可用，仅保留兼容透传）。",
     "params": [
       {
         "name": "self_id",
@@ -11264,7 +11264,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_delete_schedule": {
-    "description": "删除频道日程。",
+    "description": "删除频道日程（QQ 开放平台已于 2026-12-23 下线频道日程接口，仅保留兼容透传）。",
     "params": [
       {
         "name": "self_id",
@@ -12243,7 +12243,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_schedule": {
-    "description": "获取频道日程详情。",
+    "description": "获取频道日程详情（QQ 开放平台已于 2026-12-23 下线频道日程接口，仅保留兼容透传）。",
     "params": [
       {
         "name": "self_id",
@@ -12270,7 +12270,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_get_schedules": {
-    "description": "获取频道日程列表。",
+    "description": "获取频道日程列表（QQ 开放平台已于 2026-12-23 下线频道日程接口，仅保留兼容透传）。",
     "params": [
       {
         "name": "self_id",
@@ -12919,7 +12919,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "官方机器人（WebSocket protocol_id=9 / Webhook protocol_id=10）"
   },
   "ob_update_schedule": {
-    "description": "修改频道日程。",
+    "description": "修改频道日程（QQ 开放平台已于 2026-12-23 下线频道日程接口，仅保留兼容透传）。",
     "params": [
       {
         "name": "self_id",
