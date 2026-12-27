@@ -162,6 +162,7 @@ Python SDK **v3.3.4**（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托�
 ## 数据与更新
 
 - 运行数据保存在安装目录中的 `data`，更新前请备份数据与插件目录。
+- [v3.8.5](./release-notes/release-notes-v3.8.5.md) 优化了 QQbot WebSocket 例行网关重连（`OpCode 7`）的无感恢复与静默模式恢复日志配对、开放平台白名单与凭证报错透传及 `GROUP_BOT_RECV_SCOPE_CHANGE` 被动群回复支持，并修复 Windows 系统环境变量代理干扰导致无法登录及会话过期（`4006`）后重连死循环的问题。
 - [v3.8.4](./release-notes/release-notes-v3.8.4.md) 新增 `set_group_invite`、`set_group_apply`、`set_friend_apply`、`set_filtered_friend_apply` 统一申请与邀请多状态控制 API，优化 `get_red_packet_info` 未拆封统计字段按需返回与 `get_farm_friends` 暂停维护提示，并修复同一实例多 Linux `3.2.32` 账号签名受限及 `get_qq_classic_farm_code` 等级门槛豁免问题。
 - [v3.8.3](./release-notes/release-notes-v3.8.3.md) 升级了云端协议签名与账号身份绑定校验、等级加速与会员任务云端协同链路，并修复部分低等级账号在 Linux `3.2.32` 与登录握手阶段偶发签名受限的问题。
 - [v3.8.2](./release-notes/release-notes-v3.8.2.md) 将部署迁移默认改为一步直迁（免原框架二次确认）并支持原实例离线自动放行，优化重装遗失迁移码的 Discord 自助恢复与 QIMEI 多级高可用中转链路，并修复初始化向导迁移失败后切回注册卡仍提示输入迁移码的问题。
