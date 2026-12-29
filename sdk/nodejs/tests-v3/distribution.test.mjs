@@ -32,9 +32,10 @@ test('SDK generated contract and retirement metadata are consistent in the stand
   assert.match(mode.description, /first.*makeup/)
   assert.match(source.sha256, /^[a-f0-9]{64}$/); assert.match(source.managedSHA256, /^[a-f0-9]{64}$/)
   assert.deepEqual(API_ACTIONS.filter(x => API_CONTRACTS[x].removed).sort(), policy.removedActions.slice().sort())
-  assert.deepEqual(API_CONTRACTS.qqpet_operation.allowedOperations, policy.allowedOperations)
+  assert.equal(API_CONTRACTS.qqpet_operation.removed, true)
+  assert.equal(API_CONTRACTS.qqpet_operation.allowedOperations, undefined)
   assert.deepEqual(API_ACTIONS.filter(x => API_CONTRACTS[x].transport === 'ipc').sort(), ['get_account_delegation', 'release_account_delegation', 'set_account_delegation'])
-  for (const action of ['get_qq_classic_farm_code', 'qqpet_operation']) {
+  for (const action of ['get_qq_classic_farm_code']) {
     assert.match(API_CONTRACTS[action].usageConditions, /不额外限制 QQ 等级/)
     assert.doesNotMatch(API_CONTRACTS[action].usageConditions, /48|16/)
     assert.ok(!API_CONTRACTS[action].removed)

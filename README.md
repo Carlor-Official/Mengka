@@ -162,6 +162,7 @@ Python SDK **v3.3.4**（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托�
 ## 数据与更新
 
 - 运行数据保存在安装目录中的 `data`，更新前请备份数据与插件目录。
+- [v3.9.0](./release-notes/release-notes-v3.9.0.md) 在框架设置「框架信息与授权权益」中新增 Free / Plus / Pro 三档权益对比与权益卡在线兑换入口（核销后即时续租同步会话与等级门槛，无需重启框架），全面下线并移除全部 QQ 宠物与搭子相关接口（含 `qqpet_operation` 通用入口，统一返回 `API_REMOVED` / HTTP `410` 并同步 SDK 与官网标记为已移除），并修复系统设置弹窗从「账号」切换分栏时的过渡动画停滞问题。
 - [v3.8.9](./release-notes/release-notes-v3.8.9.md) 全面升级 `qqpet_operation` 适配 QQ 宠物新版学习与打工（`outdoor_version=4`）及 70 项全模块业务动作，扩展 `get_qq_level_active_days` 活跃天数升级进度曲线与等级任务 API 对 8 项会员签到成长任务的支持并修复任务偶发卡 `待核对` 问题，统一账号列表「平台」列图标加文字样式，并修复开启自动更新后遇验证端强制更新时中断下载或停留在受限页的问题。
 - [v3.8.8](./release-notes/release-notes-v3.8.8.md) 重构了官方机器人基于 `err_code` 的错误处理、严格白名单退避重试与 `msg_id + msg_seq` 幂等复用策略，新增本地防封禁熔断器、失效关系链自动清理及夜间禁推/每日主动消息上限冷却保护，并修复后台昵称补全对失效 OpenID 持续轮询及 WebSocket `Identify` 连续收到 `OpCode 9` 时无限重连的问题。
 - [v3.8.7](./release-notes/release-notes-v3.8.7.md) 升级了强制更新后台全自动无感执行、退避自愈与新版激活首启抗洪峰机制，优化受限更新页自动衔接、跨标签复用已就绪更新包及登录态静默续期，并修复运行期多线程并发中断更新、活跃插件与长连接停机超时及 Windows 桌面端切换期间重复拉起后端进程的问题。
