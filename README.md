@@ -162,6 +162,7 @@ Python SDK **v3.3.4**（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托�
 ## 数据与更新
 
 - 运行数据保存在安装目录中的 `data`，更新前请备份数据与插件目录。
+- [v3.8.8](./release-notes/release-notes-v3.8.8.md) 重构了官方机器人基于 `err_code` 的错误处理、严格白名单退避重试与 `msg_id + msg_seq` 幂等复用策略，新增本地防封禁熔断器、失效关系链自动清理及夜间禁推/每日主动消息上限冷却保护，并修复后台昵称补全对失效 OpenID 持续轮询及 WebSocket `Identify` 连续收到 `OpCode 9` 时无限重连的问题。
 - [v3.8.7](./release-notes/release-notes-v3.8.7.md) 升级了强制更新后台全自动无感执行、退避自愈与新版激活首启抗洪峰机制，优化受限更新页自动衔接、跨标签复用已就绪更新包及登录态静默续期，并修复运行期多线程并发中断更新、活跃插件与长连接停机超时及 Windows 桌面端切换期间重复拉起后端进程的问题。
 - [v3.8.6](./release-notes/release-notes-v3.8.6.md) 升级了外观与 8 款主题色平滑插值切换及桌面端动态主题色背景，统一全站设置卡片、带边框表单控件与分段/标签弹性滑动指示器，并修复部分弹窗关闭闪烁及靛蓝圆角跳变与暗黑底色残留问题。
 - [v3.8.5](./release-notes/release-notes-v3.8.5.md) 优化了 QQbot WebSocket 例行网关重连（`OpCode 7`）的无感恢复与静默模式恢复日志配对、开放平台白名单与凭证报错透传及 `GROUP_BOT_RECV_SCOPE_CHANGE` 被动群回复支持，并修复 Windows 系统环境变量代理干扰导致无法登录及会话过期（`4006`）后重连死循环的问题。
