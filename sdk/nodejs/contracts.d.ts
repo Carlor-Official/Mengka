@@ -281,7 +281,7 @@ export interface ActionParams {
     "self_id": number;
     /** 账号协议配置 ID；从 get_protocol_list 获取，必须显式传入，0 也是有效 ID */
     "protocol_id": number;
-    /** 要执行的任务名称数组，至少 1 项；可通过 level_task_management 查询当前支持项目（如 `去日签卡打一次卡`、`去看免费小说`、`去元宝提问1次` 等） */
+    /** 要执行的任务名称数组，至少 1 项；可通过 get_level_tasks 或 level_task_management 查询 supported_tasks（支持 `去日签卡打一次卡`、`去看免费小说`、`去元宝提问1次`、`会员官网连续签到奖励`、`电脑QQ在线` 以及 `QQ会员公众号签到`、`QQ大会员官网签到`、`QQ音乐绿钻每日签到`、`黄钻每日打卡` 等会员签到任务） */
     "tasks": string[];
     /** 省略或传 first 为首次执行，传 makeup 为补挂。补挂先核对今日进度，已完成的任务不重复执行。 */
     "mode"?: string;
@@ -1015,7 +1015,7 @@ export interface ActionParams {
     "protocol_id": number;
     /** status、settings、panel 或 run。 */
     "operation": string;
-    /** settings 必填，run 可选；任务名称来自 status.supported_tasks，最多 100 项。 */
+    /** settings 必填，run 可选；任务名称来自 status.supported_tasks（含基础/额外加速任务、`会员官网连续签到奖励`、`电脑QQ在线` 及全部 8 项会员签到成长任务），最多 100 项。 */
     "tasks"?: string[];
     /** 是否启用每日自动执行；允许 tasks 为 []，空计划不会执行任务。 */
     "schedule_enabled"?: boolean;

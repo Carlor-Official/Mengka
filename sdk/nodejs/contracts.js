@@ -944,7 +944,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "execute_level_tasks": {
-    "description": "按数组顺序首次执行或补挂等级任务。",
+    "description": "按数组顺序首次执行或补挂等级加速任务及会员签到成长任务。",
     "params": [
       {
         "name": "self_id",
@@ -965,7 +965,7 @@ export const API_CONTRACTS = freeze({
         "type": "array",
         "typeLabel": "`string[]`",
         "required": true,
-        "description": "要执行的任务名称数组，至少 1 项；可通过 level_task_management 查询当前支持项目（如 `去日签卡打一次卡`、`去看免费小说`、`去元宝提问1次` 等）"
+        "description": "要执行的任务名称数组，至少 1 项；可通过 get_level_tasks 或 level_task_management 查询 supported_tasks（支持 `去日签卡打一次卡`、`去看免费小说`、`去元宝提问1次`、`会员官网连续签到奖励`、`电脑QQ在线` 以及 `QQ会员公众号签到`、`QQ大会员官网签到`、`QQ音乐绿钻每日签到`、`黄钻每日打卡` 等会员签到任务）"
       },
       {
         "name": "mode",
@@ -2315,7 +2315,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "get_level_tasks": {
-    "description": "获取 QQ 等级加速面板。",
+    "description": "获取 QQ 等级加速面板、支持任务清单及会员签到与成长任务当日状态。",
     "params": [
       {
         "name": "self_id",
@@ -2617,7 +2617,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "get_qq_level_active_days": {
-    "description": "查询当前在线 QQ 的等级和累计活跃天数，保留小数。",
+    "description": "查询当前在线 QQ 的等级、累计活跃天数与本级升级进度（保留小数）。",
     "params": [
       {
         "name": "self_id",
@@ -2635,7 +2635,7 @@ export const API_CONTRACTS = freeze({
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。",
-    "usageConditions": "账号须属于当前框架且在线。此查询不会执行等级任务。"
+    "usageConditions": "账号须属于当前框架且在线，不额外限制 QQ 等级。此查询不会执行等级任务。"
   },
   "get_qq_classic_farm_code": {
     "description": "按所选账号协议获取 QQ 经典农场登录码，供插件自行完成农场登录；不会切换协议或自动登录游戏。",
@@ -3441,7 +3441,7 @@ export const API_CONTRACTS = freeze({
     "applicableProtocols": "Android（手机 / 平板）/ Linux QQ。"
   },
   "level_task_management": {
-    "description": "管理当前账号的等级任务设置、每日调度与执行结果。",
+    "description": "管理当前账号的等级任务设置、每日调度与执行结果（含常规等级加速任务与全部会员签到成长任务）。",
     "params": [
       {
         "name": "self_id",
@@ -3469,7 +3469,7 @@ export const API_CONTRACTS = freeze({
         "type": "array",
         "typeLabel": "string[]",
         "required": false,
-        "description": "settings 必填，run 可选；任务名称来自 status.supported_tasks，最多 100 项。"
+        "description": "settings 必填，run 可选；任务名称来自 status.supported_tasks（含基础/额外加速任务、`会员官网连续签到奖励`、`电脑QQ在线` 及全部 8 项会员签到成长任务），最多 100 项。"
       },
       {
         "name": "schedule_enabled",
@@ -6644,72 +6644,113 @@ export const API_CONTRACTS = freeze({
     "removed": true
   },
   "qqpet_operation": {
-    "description": "按业务流程操作 QQ 宠物，包含状态读取、喂养、活动和 PK。",
+    "description": "通过同一接口管理 QQ 宠物的档案、喂养、洗护、学习、打工、职业、成长纪念册、好友互动、PK、金币福袋和每日福利。",
     "params": [
       {
         "name": "self_id",
         "type": "number",
         "typeLabel": "number",
         "required": true,
-        "description": "当前框架内的 QQ 号，5–10 位整数。"
+        "description": "框架内已登录账号的 QQ 号，取 5 至 10 位整数"
       },
       {
         "name": "protocol_id",
         "type": "number",
         "typeLabel": "number",
         "required": true,
-        "description": "账号实例的协议 ID；必须显式提供，0 是有效 ID。用 get_protocol_list 查询，不使用 client_type 替代。"
+        "description": "从 `get_protocol_list` 取得的账号实例协议 ID。即使值为 `0` 也要传入"
       },
       {
         "name": "operation",
         "type": "string",
         "typeLabel": "string",
         "required": true,
-        "description": "catalog 或本页列出的业务操作名。"
+        "description": "用 `catalog` 查询目录，或填写下表中的操作名"
       },
       {
         "name": "request",
         "type": "object",
         "typeLabel": "object",
         "required": false,
-        "description": "各操作的参数；最多 16 KiB，不能传 self_id、protocol_id、client_type 或未声明字段。"
+        "description": "业务参数，大小上限为 16 KiB。只传该操作声明的字段，账号路由参数放在 `params` 下"
       }
     ],
     "applicableProtocols": "Android（手机 / 平板）；不支持 Linux QQ。",
     "usageConditions": "不额外限制 QQ 等级。仍需满足账号在线、当前授权及接口本身的业务条件。",
     "allowedOperations": [
+      "activity.ack",
+      "activity.ad_claim",
       "activity.encourage",
+      "activity.history",
+      "activity.items",
       "activity.options",
       "activity.overview",
+      "activity.progress",
+      "activity.recall",
       "activity.settle",
+      "activity.settlement",
       "activity.start",
       "activity.status",
+      "activity.use_item",
+      "ad.prepare",
+      "album.detail",
+      "album.index",
       "attributes",
       "bath.buy",
       "bath.catalog",
       "bath.inventory",
       "bath.use",
+      "benefit.ad_milk_claim",
+      "benefit.checkin_food",
+      "benefit.free_milk_claim",
+      "benefit.member_claim",
+      "benefit.member_status",
+      "benefit.milk_status",
+      "career.tree",
       "catalog",
+      "coinbag.claim",
+      "coinbag.detail",
+      "coinbag.list",
+      "coinbag.own",
+      "coinbag.share_card",
+      "coinbag.share_report",
+      "daily_share.card",
+      "daily_share.claim",
+      "daily_share.panel",
+      "daily_share.report",
       "fatigue",
       "food.buy",
       "food.catalog",
       "food.feed",
       "friend.bathe",
+      "friend.care",
       "friend.feed",
       "friend.poke",
       "friend.profile",
+      "friend.sparks",
+      "friend.touch",
       "friend.visit",
+      "friend.visitors",
       "interactions",
+      "item.inventory",
       "medals",
+      "pk.close",
       "pk.friends",
+      "pk.guards",
+      "pk.opponents",
       "pk.power",
+      "pk.preview",
+      "pk.release",
       "pk.settle",
       "pk.start",
       "pk.status",
       "pk.strangers",
       "profile",
-      "vitals"
-    ]
+      "share.send",
+      "vitals",
+      "work.refresh"
+    ],
+    "responseMarkdown": "返回对象的 `data` 结构为 `{ self_id: number, operation: string, response: any }`。以下表格列出各操作的 `data.response`。\n\n`catalog` 返回 `{ operation: string, fields: { name, type, required }[] }[]`。适配前可先检查 `activity.options` 是否列出 `outdoor_version`、`grade`，再检查 `activity.start` 是否列出 `course_id` 和 `commission_id`。\n\n| operation | response |\n| --- | --- |\n| `profile` | `pet_id`、`user_id`、`pet_name`、`level`、`career`、`medals`、`pk_power` 等。`partial=true` 表示只有部分资料 |\n| `vitals` | `pet_id`、`mood`、`hunger`、`cleanliness`、`total`、`gold` |\n| `attributes` | `attributes[]`，每项含 `name`、`value` |\n| `medals` | `pet_id`、`medals[]`，含 `acquired`、`equipped` |\n| `food.catalog` | `foods[]`、`biscuit_count`、`shrimp_count`、`inventory_known` |\n| `food.feed` | `submitted`、`effect_verified` 及宠物标识 |\n| `food.buy` | `submitted`、`bought`、`cost_gold`、`effect_verified`，可附 `balance`、`gold` |\n| `bath.catalog` | 用品数组，每项含 `item_id`、`name`、`gold_price`、`clean_gain`、`mood_gain`、`step`、`minimum`、`maximum` 等 |\n| `bath.inventory` | `{ item_id: string, count: number }[]` |\n| `bath.use` | `submitted`、`effect_verified`，可附 `clean`、`mood`、`remaining` |\n| `bath.buy` | `submitted`、`result`、`order_id`、`effect_verified` |\n| `activity.overview` | `activity`、`current_stage`、`entries[]`、`current_career_type`、`last_sub_event_type`、`attributes` |\n| `activity.options` | `activity`、`career_name`、`options[]`。新版学习另含 `stage`、`grade`、`grades[]`，打工另含 `career_type`、`free_refresh_left`、`refresh_card_count` |\n| `activity.start` | `submitted`、`pet_id`、`story_id`。新版可附 `duration_seconds` |\n| `activity.status` | `story_id`、`state_code`、`remaining_seconds`、`duration_seconds`、`started_at`、`recallable`、`finished`。新版增加 `record_ms`、`external_activity`、`external_ended`，可附 `origin` |\n| `activity.settle` | `submitted`、`pet_id`、`story_id`、`effect_verified`。新版成功后返回 `rewards[]`、`record_ms` 和 `acknowledged`，可附 `already_settled`。冒险沿用 `reward_gold`、`gold_rewards` |\n| `activity.encourage` | `submitted`、`effect_verified`、`pet_id`、`messages`、`toast`，可附 `credit` |\n| `fatigue` | `fatigued`、`tier`、`benefitRate`、`todayHours`、`reason`、`known`、`warnings`、`activity`、`option_name` |\n| `activity.settlement` | `story_id`、`record_ms`、`activity`、普通奖励 `rewards[]`、额外奖励 `bonuses[]`。额外奖励含 `name`、`amount`、`available`、`claimed` |\n| `work.refresh` | 与新版打工的 `activity.options` 相同，返回最新 `options[]` 及两种刷新余量 |\n| `activity.items` | `pet_id`、`story_id`、`activity`、`items[]` |\n| `item.inventory` | `items[]`，含 `group`、`item_id`、`name`、`stock` |\n| `activity.use_item` | `submitted`、`effect_verified`、`group`、`item_id`、`remaining` |\n| `career.tree` | `attributes`、`careers[]`。每列含 `career_type`、`name`、`nodes[]` |\n| `album.index` | `groups[]`，每组含 `name`、`career_type` 和 `pages[]` |\n| `album.detail` | `kind`、`name`、`count`、`total`、`entries[]`，每条含 `cards[]` |\n| `pk.friends` | `friends[]`、`next_cursor`、`has_more` |\n| `pk.strangers` | `friends[]`、`next_cursor`、`has_more` |\n| `interactions` | `messages[]`，含 `user_id`、`segments`、`text`、`timestamp`、`event_type` 等。雇佣类另含 `employer_uin`、`employer`、`scene`、`at_millis` |\n| `pk.power` | `pet_id`、`dominant_type`、`power` |\n| `friend.poke` | `submitted`、`effect_verified` 及好友标识 |\n| `friend.profile` | 好友资料、`friend_uin`、`source`、`vitals`，可附 `partial` |\n| `friend.feed` | `submitted`、`effect_verified` 及好友标识 |\n| `friend.bathe` | `submitted`、`effect_verified` 及可用的洗护结果 |\n| `friend.visit` | `submitted`、`effect_verified`、`rules_before`，可附 `rules_after`、`trace`、`verification_error` |\n| `pk.start` | `submitted`、`pet_id`、`story_id`。雇佣时附 `guard_pet_id` 和 `price_gold` |\n| `pk.status` | `pet_id`、`story_id`、`raw_body_hex`、`status_known`、`finished` |\n| `pk.settle` | `submitted`、`pet_id`、`story_id`、`effect_verified`，雇佣模式可附 `result_text` |\n| `activity.history` | `records[]`、`next_cursor_ms`。每条含 `story_id`、`kind`、`title`、`result`、`narrative`、`at_ms` |\n| `activity.ack` | `submitted`、`story_id`、`record_ms`、`acknowledged`、`already` |\n| `activity.progress` | `story_id`、`lines[]`、`text`、`weather_warned` |\n| `activity.recall` | `submitted`、`story_id`、`effect_verified`、`current_story_id`，可附 `reason` |\n| `ad.prepare` | `state`、`placement`、`reward`，可附 `session_ref`、`reason` |\n| `activity.ad_claim` | `state`、`submitted`、`story_id`、`record_ms`、`reward`、`already`、`effect_verified`，可附 `stage`、`code`、`message` |\n| `benefit.milk_status` | `free`、`ad`、`stock`、`stock_known`。两类福利各含 `status`、`result`、`remaining`、`eligible`、`claimed` |\n| `benefit.free_milk_claim` | `submitted`、`already`、`reward`、`bill_no`、`effect_verified` |\n| `benefit.ad_milk_claim` | `state`、`submitted`、`already`、`stock_before`、`stock_after`、`reward`、`effect_verified`，可附 `stage`、`code`、`message` |\n| `benefit.member_status` | `status`、`eligible`、`claimed`、`rewards[]`、`reward_summary` |\n| `benefit.member_claim` | `submitted`、`claimed`、`already`、`reward`、`bill_no`、`effect_verified` |\n| `benefit.checkin_food` | `submitted`、`already`、`stock`、`effect_verified` |\n| `friend.visitors` | `visitors[]`、`today_count`、`next_cursor`、`has_more`。每项含 `friend_id`、`nick`、`count`、`today` |\n| `friend.sparks` | `friends[]`，每项含 `friend_id`、`nick`、`friend_pet_id`、`pet_name`、`stage`、`days`、`text`、`poked_today`、`gap_days` |\n| `friend.touch` | `submitted`、`friend_id`、`friend_pet_id`、`mood_delta`、`effect_verified` |\n| `friend.care` | `submitted`、`accepted`、`friend_pet_id`、`effect_verified` |\n| `pk.guards` | `guards[]`、`next_cursor`、`has_more`，每项含 `friend_id`、`guard_pet_id`、`name`、`price_gold` |\n| `pk.opponents` | `opponents[]`，每项含 `friend_id`、`friend_pet_id`、`name` |\n| `pk.preview` | `allowed`、`reason`、`remaining_text`、`guard_pet_id`、`price_gold`、`already_hired` |\n| `pk.close` | `submitted`、`story_id`、`acknowledged` |\n| `pk.release` | `submitted`、`guard_pet_id`、`effect_verified` |\n| `coinbag.list` | `entries[]`、`next_cursor`。每项含 `friend_id`、`friend_pet_id`、`pet_name`、可选的 `bag_id` |\n| `coinbag.own` | `pet_id`、`found`、`bag_id`、`source`、`known` |\n| `coinbag.detail` | `bag_id`、`owner_id`、`status`、`total`、`left_coins`、`my_coins`、`can_share_double`、`share_left_times` |\n| `coinbag.claim` | `submitted`、`bag_id`、`status`、`my_coins`、`effect_verified`、`can_share_double`、`share_left_times` |\n| `coinbag.share_card` | `card_ref`、`source`、`preview`，按卡片附 `bag_id`、`owner_id` |\n| `coinbag.share_report` | `submitted`、`bag_id`、`add_coins`、`gold_before`、`gold_after`、`effect_verified` |\n| `share.send` | `submitted`、`sent`、`message_id`、`friend_id`、`card_ref`，可附 `reason` |\n| `daily_share.panel` | `share_key`、`status`、`button_text`、`reward_count`、`reward_text`、`share_text` |\n| `daily_share.card` | `card_ref`、`preview` |\n| `daily_share.report` | `submitted`、`effect_verified`、`status`、`panel` |\n| `daily_share.claim` | `submitted`、`already`、`awards[]`、`coins`、`effect_verified`、`panel` |\n\n`submitted` 表示本次请求已提交。以 `effect_verified` 表示是否通过回读确认效果。结果未知时保留对应状态，避免把提交成功当成道具已扣除、奖励已到账或职业已晋升。"
   },
   "qqpet_place_order": {
     "description": "调用 QQ 宠物的 `place_order` 操作。仅支持当前框架内的在线 Android 账号。",
