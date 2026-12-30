@@ -162,6 +162,7 @@ Python SDK **v3.3.4**（`mengka_sdk`）支持 HTTP、正反向 WebSocket 与托�
 ## 数据与更新
 
 - 运行数据保存在安装目录中的 `data`，更新前请备份数据与插件目录。
+- [v3.9.2](./release-notes/release-notes-v3.9.2.md) 将框架初始化向导「获取注册卡」、管理台「关于 → 交流群聊」及官方站点的 Discord 社区邀请入口统一更新为最新永久链接，并修复宿主机系统时间存在快慢偏差时在线更新误报「更新授权已过期或时间无效」及新版本启动校验受本机时钟漂移影响的问题。
 - [v3.9.1](./release-notes/release-notes-v3.9.1.md) 在 QQbot「接入诊断」面板中新增「本次启动来源」展示，补齐并区分 QQbot 启动自动拉起、手动启动、主动停用与框架服务关闭重启的近期日志语义及 WebSocket 优雅关闭握手，并修复对已在线或连接中 QQbot 重复调用 `login_account` / 启动接口时强制掐断重登与额外消耗腾讯 `IDENTIFY` 配额的问题。
 - [v3.9.0](./release-notes/release-notes-v3.9.0.md) 在框架设置「框架信息与授权权益」中新增 Free / Plus / Pro 三档权益对比与权益卡在线兑换入口（核销后即时续租同步会话与等级门槛，无需重启框架），全面下线并移除全部 QQ 宠物与搭子相关接口（含 `qqpet_operation` 通用入口，统一返回 `API_REMOVED` / HTTP `410` 并同步 SDK 与官网标记为已移除），并修复系统设置弹窗从「账号」切换分栏时的过渡动画停滞问题。
 - [v3.8.9](./release-notes/release-notes-v3.8.9.md) 全面升级 `qqpet_operation` 适配 QQ 宠物新版学习与打工（`outdoor_version=4`）及 70 项全模块业务动作，扩展 `get_qq_level_active_days` 活跃天数升级进度曲线与等级任务 API 对 8 项会员签到成长任务的支持并修复任务偶发卡 `待核对` 问题，统一账号列表「平台」列图标加文字样式，并修复开启自动更新后遇验证端强制更新时中断下载或停留在受限页的问题。
